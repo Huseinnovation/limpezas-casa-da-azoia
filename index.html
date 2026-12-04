@@ -230,7 +230,9 @@ textarea{width:100%;border:0;background:transparent;resize:none;font-size:16px;p
 </section>
 
 <style>
-.hist{padding:4px 0}
+.hist{padding:4px 0;overflow:hidden}
+.hist+.yh{margin-top:22px}
+.yh{font-size:15px;font-weight:400;color:var(--ink2);margin:0 6px 8px}
 .hm{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;border:0;border-top:1px solid var(--line);background:transparent;text-align:left}
 .hm:first-child{border-top:0}
 .hm .n{flex:1}
@@ -291,7 +293,7 @@ details.tab summary::-webkit-details-marker{display:none}
 
 <section class="sec" aria-labelledby="htitle">
   <h2 id="htitle">Histórico</h2>
-  <div class="glass hist" id="hist"><div class="empty">Ainda sem meses registados.</div></div>
+  <div id="hist"><div class="glass hist"><div class="empty">Ainda sem meses registados.</div></div></div>
 </section>
 
 <details class="tab">
@@ -446,7 +448,7 @@ function drawMonth(){
 }
 function drawHist(){
   const ms=[...new Set(regs.map(mesDe))].sort().reverse();
-  if(!ms.length){$("hist").innerHTML=`<div class="empty">Ainda sem meses registados.</div>`;return}
+  if(!ms.length){$("hist").innerHTML=`<div class="glass hist"><div class="empty">Ainda sem meses registados.</div></div>`;return}
   const anos=[...new Set(ms.map(m=>m.slice(0,4)))];
   $("hist").innerHTML=anos.map(y=>{
     const mm=ms.filter(m=>m.startsWith(y));let tot=0,pago=0;
@@ -454,7 +456,7 @@ function drawHist(){
       const info=p?(p.historico?"Pago antes da app":`Pago por ${esc((p.pago_por_nome||"—").split(" ")[0])} a ${esc(dLabel(p.pago_em))}`)+(p.referencia?`, ${esc(p.referencia)}`:""):"";
       return `<button class="hm" type="button" data-m="${esc(m)}"><span class="n">${esc(mLabel(m).split(" ")[0])}${info?`<small>${info}</small>`:""}</span><span class="s ${ok?"ok":"due"}">${ok?"Pago":"Por pagar"}</span><span class="v">${eur(t)}</span></button>`}).join("");
     const falta=tot-pago;
-    return `<div class="hy"><div class="hyt"><b>${esc(y)}</b><span>Pago ${eur(pago)}${falta>0.001?`, por pagar ${eur(falta)}`:""}</span></div><span class="v">${eur(tot)}</span></div>`+rows}).join("");
+    return (anos.length>1?`<h3 class="yh">${esc(y)}</h3>`:"")+`<div class="glass hist">${rows}</div>`}).join("");
 }
 function drawPessoas(){
   $("pessoas").hidden=!isAdm;if(!isAdm)return;
