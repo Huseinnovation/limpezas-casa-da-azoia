@@ -255,6 +255,40 @@ details.tab summary::-webkit-details-marker{display:none}
 .foot{margin:24px 4px 0;text-align:center;color:var(--ink3);font-size:13px;font-weight:300}
 .sym{display:block;width:16px;margin:0 auto 10px;color:var(--areia)}
 </style>
+<style>
+.ano{padding:20px 18px 16px}
+.ano .big{font-size:clamp(40px,12vw,52px);font-weight:300;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ano .lbl{color:var(--ink2);font-size:14px;font-weight:300;margin:6px 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:var(--fill);border-radius:16px;padding:10px 12px}
+.kpi span{display:block;font-size:12px;color:var(--ink2);font-weight:300}
+.kpi b{font-weight:400;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi.due b{color:var(--due)}
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;align-items:end;height:120px;margin-top:20px}
+.bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;border:0;background:transparent;padding:0;gap:6px;cursor:pointer}
+.bar i{display:block;width:100%;max-width:22px;border-radius:7px 7px 4px 4px;background:var(--line);min-height:4px;transition:height .4s ease}
+.bar.pago i{background:var(--verde)}.bar.due i{background:var(--terra)}
+.bar.cur i{outline:2px solid var(--azul);outline-offset:2px}
+.bar small{font-size:10px;letter-spacing:-.02em;color:var(--ink3);line-height:1}
+.bar.cur small{color:var(--ink);font-weight:500}
+.leg{display:flex;gap:16px;margin-top:12px;font-size:12px;color:var(--ink2);font-weight:300}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style>
+<section class="sec" aria-labelledby="atitle">
+  <h2 id="atitle">2026 até agora</h2>
+  <div class="glass ano">
+    <div class="big" id="aPago">0 €</div>
+    <p class="lbl" id="aLbl">Pago em 2026</p>
+    <div class="kpis">
+      <div class="kpi"><span>Registado</span><b id="aReg">0 €</b></div>
+      <div class="kpi" id="aDueK"><span>Por pagar</span><b id="aDue">0 €</b></div>
+      <div class="kpi"><span>Média mensal</span><b id="aMed">0 €</b></div>
+    </div>
+    <div class="bars" id="aBars" role="list" aria-label="Total de cada mês"></div>
+    <div class="leg"><span><i style="background:var(--verde)"></i>Pago</span><span><i style="background:var(--terra)"></i>Por pagar</span></div>
+  </div>
+</section>
+
 <section class="sec" aria-labelledby="htitle">
   <h2 id="htitle">Histórico</h2>
   <div class="glass hist" id="hist"><div class="empty">Ainda sem meses registados.</div></div>
@@ -430,7 +464,19 @@ function drawPessoas(){
   $("pedlist").innerHTML=ped.map(m=>`<div class="mrow"><div class="n">${esc(m.nome)}<small>Pediu acesso a ${esc(dLabel(String(m.criado).slice(0,10)))}</small></div><div class="acts"><button class="lk" type="button" data-ap="${esc(m.user_id)}" data-p="limpeza">Aprovar</button><button class="lk" type="button" data-ap="${esc(m.user_id)}" data-p="dona">Aprovar como gestão</button><button class="lk bad" type="button" data-rc="${esc(m.user_id)}">Recusar</button></div></div>`).join("");
   $("plist").innerHTML=ativos.map(m=>`<div class="mrow"><div class="n">${esc(m.nome)}<small>${m.papel==="dona"?"Gestão":"Limpeza"}${m.ativo?"":", sem acesso"}</small></div>${m.user_id===me.user_id?"":`<div class="acts"><button class="lk" type="button" data-pw="${esc(m.user_id)}">Nova palavra-passe</button><button class="lk ${m.ativo?"bad":""}" type="button" data-at="${esc(m.user_id)}" data-v="${m.ativo?0:1}">${m.ativo?"Tirar acesso":"Dar acesso"}</button></div>`}</div>`).join("");
 }
-function draw(){drawForm();drawMonth();drawHist()}
+function drawAno(){
+  const y=cur.slice(0,4),hoje=today().slice(0,7);
+  $("atitle").textContent=y===hoje.slice(0,4)?y+" até agora":"Ano de "+y;
+  let reg=0,pago=0,comReg=0;const tots=[];
+  for(let k=1;k<=12;k++){const m=y+"-"+pad(k),t=sum(regs.filter(r=>mesDe(r)===m)),p=pags[m],pv=p?Math.min(+p.valor||0,t):0;
+    tots.push({m,t,ok:p&&t-(+p.valor||0)<=0.001});reg+=t;pago+=pv;if(t>0)comReg++}
+  const due=reg-pago,max=Math.max(...tots.map(x=>x.t),1);
+  $("aPago").textContent=eur(pago);$("aLbl").textContent="Pago em "+y;
+  $("aReg").textContent=eur(reg);$("aDue").textContent=eur(due);$("aDueK").classList.toggle("due",due>0.001);
+  $("aMed").textContent=eur(comReg?Math.round(reg/comReg):0);
+  $("aBars").innerHTML=tots.map((x,i)=>`<button class="bar ${x.t?(x.ok?"pago":"due"):""} ${x.m===cur?"cur":""}" type="button" role="listitem" data-m="${x.m}" aria-label="${esc(MESES[i])}: ${eur(x.t)}${x.t?(x.ok?", pago":", por pagar"):""}"><i style="height:${x.t?Math.max(6,Math.round(x.t/max*92)):4}px"></i><small>${MESES[i].charAt(0).toUpperCase()+MESES[i].slice(1,3)}</small></button>`).join("");
+}
+function draw(){drawForm();drawMonth();drawHist();drawAno()}
 
 $("ptab").innerHTML=`<h3>Saída de hóspedes (check-out e check-in)</h3><table><tr><td>Só limpeza geral da casa, sem lavandaria</td><td>${BASE} €</td></tr>${LAV.slice(1).map((l,i)=>`<tr><td>${i+1} ${i?"suítes":"suíte"}: casa ${BASE} € e lavandaria ${l} €</td><td>${BASE+l} €</td></tr>`).join("")}</table>
 <h3>Lavandaria à parte (lavandaria e fazer camas)</h3><table>${LAV.slice(1).map((l,i)=>`<tr><td>${i+1} ${i?"suítes":"suíte"}</td><td>${l} €</td></tr>`).join("")}</table>
@@ -505,10 +551,11 @@ $("sm").onclick=()=>{suites=Math.max(tipo==="saida"?0:1,suites-1);drawForm()};
 $("sp").onclick=()=>{suites=Math.min(6,suites+1);drawForm()};
 $("gparcial").addEventListener("click",e=>{if(e.target.id==="pm"){psuites=Math.max(0,psuites-1);drawForm()}if(e.target.id==="pp"){psuites=Math.min(6,psuites+1);drawForm()}});
 $("gparcial").addEventListener("change",e=>{const z=e.target.dataset.z;if(z){zon[z]=e.target.checked;drawForm()}});
-$("prev").onclick=()=>{cur=shift(cur,-1);confirming=false;drawMonth()};
-$("next").onclick=()=>{cur=shift(cur,1);confirming=false;drawMonth()};
-$("mnow").onclick=()=>{cur=today().slice(0,7);confirming=false;drawMonth()};
-$("hist").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b){cur=b.dataset.m;confirming=false;drawMonth();window.scrollTo({top:0,behavior:"smooth"})}});
+$("prev").onclick=()=>{cur=shift(cur,-1);confirming=false;drawMonth();drawAno()};
+$("next").onclick=()=>{cur=shift(cur,1);confirming=false;drawMonth();drawAno()};
+$("mnow").onclick=()=>{cur=today().slice(0,7);confirming=false;drawMonth();drawAno()};
+$("aBars").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;cur=b.dataset.m;confirming=false;drawMonth();drawAno();window.scrollTo({top:0,behavior:"smooth"})});
+$("hist").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b){cur=b.dataset.m;confirming=false;drawMonth();drawAno();window.scrollTo({top:0,behavior:"smooth"})}});
 
 $("form").addEventListener("submit",async e=>{
   e.preventDefault();
