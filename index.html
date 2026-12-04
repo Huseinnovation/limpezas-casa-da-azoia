@@ -543,31 +543,49 @@ const pushOK="serviceWorker" in navigator&&"PushManager" in window&&"Notificatio
 const b64=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 const avisosTxt=()=>isAdm?"Um aviso sempre que for registada uma limpeza e um lembrete por dia quando um mês acabado estiver por pagar.":"Um aviso no último dia de cada mês para registar tudo e outro quando a Joana pagar.";
 async function pushSub(){if(!pushOK)return null;try{const r=await navigator.serviceWorker.ready;return await r.pushManager.getSubscription()}catch(_){return null}}
+function iosVer(){const m=navigator.userAgent.match(/OS (\d+)_(\d+)/);return m?(+m[1])+(+m[2])/100:0}
+function pushEstado(sub){
+  const perm=pushOK?Notification.permission:"default";
+  if(iOS&&!standalone)return {k:"instalar",t:"Instale a app para receber avisos",s:"No Safari, toque em Partilhar e depois em Adicionar ao ecrã principal. Depois abra a app pelo ícone e toque aqui em Ativar."};
+  if(iOS&&iosVer()&&iosVer()<16.04)return {k:"velho",t:"Este iPhone não recebe avisos",s:"É preciso o iOS 16.4 ou mais recente. Atualize em Definições, Geral, Atualização de software."};
+  if(!pushOK)return {k:"semsuporte",t:"Este navegador não recebe avisos",s:"Abra a app no Safari (iPhone) ou no Chrome (Android)."};
+  if(perm==="denied")return {k:"bloqueado",t:"Os avisos estão bloqueados",s:iOS?"Vá a Definições, Notificações, Limpezas e ative Permitir notificações. Depois volte aqui.":"Permita as notificações deste site nas definições do navegador."};
+  if(sub)return {k:"ligado",t:"Avisos ligados neste telemóvel",s:avisosTxt()};
+  return {k:"desligado",t:"Receber avisos neste telemóvel",s:avisosTxt()};
+}
 async function drawPush(){
-  const sub=await pushSub(),perm=pushOK?Notification.permission:"default",dis=(()=>{try{return localStorage.getItem("push-x")==="1"}catch(_){return false}})();
-  let est,subt,btn="";
-  if(!pushOK){est="Notificações desligadas";subt=iOS&&!standalone?"Para as receber, instale a app: no Safari toque em Partilhar e depois em Adicionar ao ecrã principal. Depois abra a app pelo ícone.":"Este navegador não permite notificações."}
-  else if(perm==="denied"){est="Notificações bloqueadas";subt="Para as ligar, vá a Definições, Notificações, Limpezas e permita."}
-  else if(sub){est="Notificações ligadas neste telemóvel";subt=avisosTxt();btn="Desligar"}
-  else{est="Notificações desligadas";subt=avisosTxt();btn="Ligar"}
-  $("nEst").textContent=est;$("nSub").textContent=subt;$("nBtn").textContent=btn;$("nBtn").hidden=!btn;
-  $("pushS").textContent=avisosTxt();
-  $("pushCard").hidden=!(pushOK&&perm==="default"&&!sub&&!dis);
+  const sub=await pushSub(),e=pushEstado(sub),dis=(()=>{try{return localStorage.getItem("push-x")==="1"}catch(_){return false}})();
+  $("nEst").textContent=e.t;$("nSub").textContent=e.s;
+  $("nBtn").textContent=e.k==="ligado"?"Desligar":"Ligar";$("nBtn").hidden=!(e.k==="ligado"||e.k==="desligado");
+  $("pushT").textContent=e.t;$("pushS").textContent=e.s;$("pushOn").hidden=e.k!=="desligado";
+  $("pushCard").hidden=e.k==="ligado"||dis;
 }
 async function ligarPush(){
+  const passo=t=>{$("pushS").textContent=t;$("nSub").textContent=t};
+  $("pushOn").disabled=true;passo("A pedir autorização…");
+  let onde="autorização";
   try{
     const perm=await Notification.requestPermission();
-    if(perm!=="granted"){toast("Notificações não permitidas");drawPush();return}
+    if(perm!=="granted"){$("pushOn").disabled=false;drawPush();toast(perm==="denied"?"Os avisos foram recusados":"Toque em Permitir quando o iPhone perguntar");return}
+    onde="ligação";passo("A ligar…");
+    const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,r)=>setTimeout(()=>r(new Error("sw")),8000))]);
     const {data,error}=await sb.functions.invoke("notificar",{body:{acao:"chave"}});
-    if(error||!data?.chave)throw 0;
-    const r=await navigator.serviceWorker.ready;
-    const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(data.chave)});
+    if(error||!data?.chave)throw new Error("chave");
+    onde="registo no telemóvel";
+    const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(data.chave)});
     const j=sub.toJSON();
+    onde="gravação";
     const {error:e2}=await sb.from("push_subs").insert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth});
-    if(e2&&e2.code!=="23505")throw 0;
-    toast("Notificações ligadas");
-  }catch(_){toast("Não foi possível ligar as notificações. Tente de novo.")}
-  drawPush();
+    if(e2&&e2.code!=="23505")throw new Error(e2.message);
+    toast("Avisos ligados");
+  }catch(err){
+    const m=String(err&&err.message||err);
+    toast("Não foi possível ligar os avisos");
+    $("pushOn").disabled=false;await drawPush();
+    passo(`Falhou no passo de ${onde}${m&&m!=="undefined"?" ("+m.slice(0,80)+")":""}. Feche a app, abra outra vez e tente de novo.`);
+    return;
+  }
+  $("pushOn").disabled=false;drawPush();
 }
 async function desligarPush(){const sub=await pushSub();if(sub){await sb.from("push_subs").delete().eq("endpoint",sub.endpoint);await sub.unsubscribe().catch(()=>{})}toast("Notificações desligadas");drawPush()}
 $("pushOn").onclick=ligarPush;
