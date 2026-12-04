@@ -234,6 +234,9 @@ textarea{width:100%;border:0;background:transparent;resize:none;font-size:16px;p
 .hm{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;border:0;border-top:1px solid var(--line);background:transparent;text-align:left}
 .hm:first-child{border-top:0}
 .hm .n{flex:1}
+.hy{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--fill)}
+.hy .hyt{flex:1}.hy b{display:block;font-weight:400;font-size:17px}.hy span{font-size:13px;color:var(--ink2);font-weight:300}
+.hy .v{font-size:17px;color:var(--ink);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hm .n small{display:block;font-size:13px;color:var(--ink3);font-weight:300}
 .hm .s{font-size:14px}
 .hm .s.ok{color:var(--ok)}.hm .s.due{color:var(--due)}
@@ -330,7 +333,7 @@ const SB_URL="https://bspubujfhkvdtimamvpy.supabase.co", SB_KEY="sb_publishable_
 const LAV=[0,30,55,80,105,130,160], BASE=100;
 const ZON=[["cozinha","Cozinha",30],["sala","Sala de estar e jantar",25],["wc","Casa de banho grande",30],["cave","Cave",30]];
 const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-const TIT={saida:"Saída de hóspedes",parcial:"Limpeza parcial",lavandaria:"Lavandaria"};
+const TIT={saida:"Saída de hóspedes",parcial:"Limpeza parcial",lavandaria:"Lavandaria",historico:"Resumo do mês"};
 const DIAS=["dom","seg","ter","qua","qui","sex","sáb"];
 const FOOT="Cada registo guarda quem o fez. Cada pagamento guarda quem pagou.";
 const $=id=>document.getElementById(id);
@@ -387,11 +390,12 @@ function drawMonth(){
   const rs=regs.filter(r=>mesDe(r)===cur).sort((a,b)=>b.data.localeCompare(a.data)||String(b.criado).localeCompare(String(a.criado)));
   const tot=sum(rs),p=pags[cur];
   $("mtotal").textContent=eur(tot);
-  $("mcount").textContent=rs.length?(rs.length===1?"1 limpeza registada":rs.length+" limpezas registadas"):"Sem limpezas registadas";
+  const nr=rs.filter(r=>r.tipo!=="historico").length,hh=rs.length-nr;
+  $("mcount").textContent=nr?(nr===1?"1 limpeza registada":nr+" limpezas registadas")+(hh?" e resumo da folha antiga":""):hh?"Resumo da folha antiga":"Sem limpezas registadas";
   let st="";
   if(p){const dif=tot-(+p.valor||0);
     st=dif>0.001?`<span class="pill due"><i></i>${esc((p.pago_por_nome||"Alguém").split(" ")[0])} pagou ${eur(p.valor)} · faltam ${eur(dif)}</span>`
-      :`<span class="pill ok"><i></i>Pago por ${esc((p.pago_por_nome||"—").split(" ")[0])} a ${esc(dLabel(p.pago_em))}</span>`}
+      :p.historico?`<span class="pill ok"><i></i>Pago antes da app</span>`:`<span class="pill ok"><i></i>Pago por ${esc((p.pago_por_nome||"—").split(" ")[0])} a ${esc(dLabel(p.pago_em))}</span>`}
   else if(rs.length)st=`<span class="pill due"><i></i>Por pagar</span>`;
   $("mstatus").innerHTML=st;
   let a="";
@@ -404,13 +408,19 @@ function drawMonth(){
   const L=$("list");
   if(!rs.length){L.innerHTML=`<div class="empty"><b>Ainda nada em ${esc(MESES[+cur.slice(5)-1])}</b>Cada limpeza registada aparece aqui e soma ao total do mês.</div>`;return}
   L.innerHTML=rs.map(r=>{const d=new Date(r.data+"T12:00");const can=isAdm||(r.autor===me?.user_id&&!p);
-    return `<div class="it"><div class="day"><b>${d.getDate()}</b><span>${DIAS[d.getDay()]}</span></div><div class="tx"><b>${TIT[r.tipo]||"Limpeza"}</b><small>${esc(r.descricao)}${r.nota?" — "+esc(r.nota):""}</small><small class="by">Registado por <span style="white-space:nowrap">${esc(r.autor_nome||nomeDe(r.autor)||"—")}</span></small></div><span class="val">${eur(+r.valor||0)}</span>${can?`<button class="del" data-del="${esc(r.id)}" aria-label="Apagar registo do dia ${d.getDate()}"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`:""}</div>`}).join("");
+    return `<div class="it"><div class="day">${r.tipo==="historico"?`<b style="font-size:15px">${esc(MESES[d.getMonth()].slice(0,3))}</b><span>mês</span>`:`<b>${d.getDate()}</b><span>${DIAS[d.getDay()]}</span>`}</div><div class="tx"><b>${TIT[r.tipo]||"Limpeza"}</b><small>${esc(r.descricao)}${r.nota?" — "+esc(r.nota):""}</small><small class="by">Registado por <span style="white-space:nowrap">${esc(r.autor_nome||nomeDe(r.autor)||"—")}</span></small></div><span class="val">${eur(+r.valor||0)}</span>${can?`<button class="del" data-del="${esc(r.id)}" aria-label="Apagar registo do dia ${d.getDate()}"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`:""}</div>`}).join("");
 }
 function drawHist(){
   const ms=[...new Set(regs.map(mesDe))].sort().reverse();
   if(!ms.length){$("hist").innerHTML=`<div class="empty">Ainda sem meses registados.</div>`;return}
-  $("hist").innerHTML=ms.map(m=>{const t=sum(regs.filter(r=>mesDe(r)===m)),p=pags[m],ok=p&&t-(+p.valor||0)<=0.001;
-    return `<button class="hm" type="button" data-m="${esc(m)}"><span class="n">${esc(mLabel(m))}${p?`<small>Pago por ${esc(p.pago_por_nome||"—")} a ${esc(dLabel(p.pago_em))}</small>`:""}</span><span class="s ${ok?"ok":"due"}">${ok?"Pago":"Por pagar"}</span><span class="v">${eur(t)}</span></button>`}).join("");
+  const anos=[...new Set(ms.map(m=>m.slice(0,4)))];
+  $("hist").innerHTML=anos.map(y=>{
+    const mm=ms.filter(m=>m.startsWith(y));let tot=0,pago=0;
+    const rows=mm.map(m=>{const t=sum(regs.filter(r=>mesDe(r)===m)),p=pags[m],pv=p?Math.min(+p.valor||0,t):0,ok=p&&t-(+p.valor||0)<=0.001;tot+=t;pago+=pv;
+      const info=p?(p.historico?"Pago antes da app":`Pago por ${esc((p.pago_por_nome||"—").split(" ")[0])} a ${esc(dLabel(p.pago_em))}`):"";
+      return `<button class="hm" type="button" data-m="${esc(m)}"><span class="n">${esc(mLabel(m).split(" ")[0])}${info?`<small>${info}</small>`:""}</span><span class="s ${ok?"ok":"due"}">${ok?"Pago":"Por pagar"}</span><span class="v">${eur(t)}</span></button>`}).join("");
+    const falta=tot-pago;
+    return `<div class="hy"><div class="hyt"><b>${esc(y)}</b><span>Pago ${eur(pago)}${falta>0.001?`, por pagar ${eur(falta)}`:""}</span></div><span class="v">${eur(tot)}</span></div>`+rows}).join("");
 }
 function drawPessoas(){
   $("pessoas").hidden=!isAdm;if(!isAdm)return;
