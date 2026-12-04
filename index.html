@@ -51,13 +51,18 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 2px 18px}
 .logo{display:block;width:min(210px,56vw);height:auto;color:var(--ink)}
 .top small{display:block;font-size:13px;color:var(--ink3);margin-top:8px;font-weight:300}
+.hdr-r{display:flex;align-items:center;gap:6px}
+@media(max-width:480px){.finbtn:not([hidden])~.me #meName{display:none}}
+.finbtn{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:14px;color:var(--ink)}
+.finbtn[aria-pressed=true]{background:var(--verde);color:#F5F1EB;border-color:transparent}
 .me{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 6px 4px 4px;border:0;border-radius:999px;background:transparent;font-size:15px;color:var(--ink);text-align:right}
 .me .badge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#BC5F4D;color:#fff;font-size:12px;display:grid;place-items:center}
 .me .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--verde);color:#F5F1EB;font-size:15px;flex:none}
 </style>
 <header class="top">
   <div><h1 class="sr">Casa da Azóia — limpezas</h1><svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="275.11 431.02 1369.78 217.97" fill="currentColor"><path d="M 314.089844 648.984375 C 292.597656 648.984375 275.109375 631.5 275.109375 610.007812 L 275.109375 539.933594 C 275.109375 518.441406 292.597656 500.957031 314.089844 500.957031 C 335.582031 500.957031 353.066406 518.441406 353.066406 539.933594 L 340.804688 539.933594 C 340.804688 525.203125 328.820312 513.21875 314.089844 513.21875 C 299.359375 513.21875 287.375 525.203125 287.375 539.933594 L 287.375 610.007812 C 287.375 624.738281 299.359375 636.722656 314.089844 636.722656 C 328.820312 636.722656 340.804688 624.738281 340.804688 610.007812 L 353.066406 610.007812 C 353.066406 631.5 335.582031 648.984375 314.089844 648.984375 "/><path d="M 525.589844 648.984375 L 525.589844 636.722656 C 540.320312 636.722656 552.304688 624.738281 552.304688 610.007812 L 552.304688 539.933594 C 552.304688 518.441406 569.789062 500.957031 591.28125 500.957031 L 591.28125 513.21875 C 576.550781 513.21875 564.566406 525.203125 564.566406 539.933594 L 564.566406 610.007812 C 564.566406 631.5 547.082031 648.984375 525.589844 648.984375 "/><path d="M 402.996094 610.007812 L 439.328125 457.644531 L 475.65625 610.007812 Z M 488.265625 610.007812 L 445.585938 431.015625 L 433.070312 431.015625 L 390.390625 610.007812 L 374.964844 610.007812 L 374.964844 648.984375 L 387.226562 648.984375 L 387.226562 622.269531 L 491.429688 622.269531 L 491.429688 648.984375 L 503.691406 648.984375 L 503.691406 610.007812 Z M 488.265625 610.007812 "/><path d="M 628.949219 610.007812 L 665.277344 457.644531 L 701.609375 610.007812 Z M 714.21875 610.007812 L 671.535156 431.015625 L 659.023438 431.015625 L 616.34375 610.007812 L 600.917969 610.007812 L 600.917969 648.984375 L 613.179688 648.984375 L 613.179688 622.269531 L 717.378906 622.269531 L 717.378906 648.984375 L 729.640625 648.984375 L 729.640625 610.007812 Z M 714.21875 610.007812 "/><path d="M 945.121094 610.007812 L 981.449219 457.644531 L 1017.78125 610.007812 Z M 1030.386719 610.007812 L 987.707031 431.015625 L 975.195312 431.015625 L 932.511719 610.007812 L 917.089844 610.007812 L 917.089844 648.984375 L 929.351562 648.984375 L 929.351562 622.269531 L 1033.550781 622.269531 L 1033.550781 648.984375 L 1045.8125 648.984375 L 1045.8125 610.007812 Z M 1030.386719 610.007812 "/><path d="M 829.496094 636.722656 L 856.210938 636.722656 C 870.941406 636.722656 882.925781 624.738281 882.925781 610.007812 L 882.925781 539.933594 C 882.925781 525.203125 870.941406 513.21875 856.210938 513.21875 L 829.496094 513.21875 Z M 856.210938 648.984375 L 817.234375 648.984375 L 817.234375 500.957031 L 856.210938 500.957031 C 877.703125 500.957031 895.191406 518.441406 895.191406 539.933594 L 895.191406 610.007812 C 895.191406 631.5 877.703125 648.984375 856.210938 648.984375 "/><path d="M 1161.4375 610.007812 L 1197.765625 457.644531 L 1234.097656 610.007812 Z M 1246.703125 610.007812 L 1204.023438 431.015625 L 1191.511719 431.015625 L 1148.828125 610.007812 L 1133.40625 610.007812 L 1133.40625 648.984375 L 1145.667969 648.984375 L 1145.667969 622.269531 L 1249.867188 622.269531 L 1249.867188 648.984375 L 1262.128906 648.984375 L 1262.128906 610.007812 Z M 1246.703125 610.007812 "/><path d="M 1544.195312 610.007812 L 1580.527344 457.644531 L 1616.855469 610.007812 Z M 1629.464844 610.007812 L 1586.78125 431.015625 L 1574.269531 431.015625 L 1531.589844 610.007812 L 1516.164062 610.007812 L 1516.164062 648.984375 L 1528.425781 648.984375 L 1528.425781 622.269531 L 1632.625 622.269531 L 1632.625 648.984375 L 1644.890625 648.984375 L 1644.890625 610.007812 Z M 1629.464844 610.007812 "/><path d="M 1332.457031 648.984375 L 1284.027344 648.984375 L 1316.875 513.21875 L 1284.027344 513.21875 L 1284.027344 500.957031 L 1332.457031 500.957031 L 1299.609375 636.722656 L 1332.457031 636.722656 Z M 1332.457031 648.984375 "/><path d="M 1482.003906 500.957031 L 1445.835938 500.957031 L 1445.835938 513.21875 L 1482.003906 513.21875 L 1482.003906 648.984375 L 1494.265625 648.984375 L 1494.265625 500.957031 Z M 1482.003906 500.957031 "/><path d="M 1393.332031 513.21875 C 1378.601562 513.21875 1366.617188 525.203125 1366.617188 539.933594 L 1366.617188 610.007812 C 1366.617188 624.738281 1378.601562 636.722656 1393.332031 636.722656 C 1408.066406 636.722656 1420.050781 624.738281 1420.050781 610.007812 L 1420.050781 539.933594 C 1420.050781 525.203125 1408.066406 513.21875 1393.332031 513.21875 M 1393.332031 648.984375 C 1371.839844 648.984375 1354.355469 631.5 1354.355469 610.007812 L 1354.355469 539.933594 C 1354.355469 518.441406 1371.839844 500.953125 1393.332031 500.953125 C 1414.828125 500.953125 1432.3125 518.441406 1432.3125 539.933594 L 1432.3125 610.007812 C 1432.3125 631.5 1414.828125 648.984375 1393.332031 648.984375 "/><path d="M 1417.550781 488.691406 L 1369.117188 488.691406 L 1369.117188 476.429688 L 1417.550781 476.429688 Z M 1417.550781 488.691406 "/></svg><small>Registo de limpezas</small></div>
-  <button class="me" id="me" type="button" hidden aria-label="Conta"><span class="badge" id="meBadge" hidden></span><span id="meName"></span><span class="av" id="meAv" aria-hidden="true"></span></button>
+  <div class="hdr-r"><button class="finbtn" id="finBtn" type="button" hidden aria-pressed="false">Finanças</button>
+  <button class="me" id="me" type="button" hidden aria-label="Conta"><span class="badge" id="meBadge" hidden></span><span id="meName"></span><span class="av" id="meAv" aria-hidden="true"></span></button></div>
 </header>
 
 <style>
@@ -194,7 +199,7 @@ textarea{width:100%;border:0;background:transparent;resize:none;font-size:16px;p
 .px .tx small{display:block;color:var(--ink2);font-size:13px;font-weight:300;text-wrap:balance}
 .px .quando{display:block;margin-top:2px;font-size:13px;color:var(--link);white-space:nowrap}
 .px.falta .quando{color:var(--due)}
-.px .reg{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--pri);color:var(--priInk);font-size:14px;flex:none}
+.reg{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--pri);color:var(--priInk);font-size:14px;flex:none}
 .px .ok{font-size:13px;color:var(--ok);white-space:nowrap}
 .sub2{margin:-6px 6px 12px;color:var(--ink3);font-size:13px;font-weight:300}
 </style>
@@ -322,6 +327,115 @@ details.tab summary::-webkit-details-marker{display:none}
   <div class="glass pt" id="ptab"></div>
 </details>
 </main>
+
+<style>
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 2px 14px}
+.fhead h2{font-size:28px;font-weight:300;letter-spacing:-.02em}
+.fyr{display:flex;align-items:center;gap:4px}
+.fyr span{min-width:52px;text-align:center;font-size:17px}
+.fyr .ib{color:var(--ink);background:var(--fill)}
+.fres{padding:20px 18px 18px}
+.fres .big{font-size:clamp(40px,12vw,54px);font-weight:300;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fres .big.neg{color:var(--due)}
+.fres .lbl{color:var(--ink2);font-size:14px;font-weight:300;margin:6px 0 16px}
+.k6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.k6 .kpi b{font-size:16px}
+.fbars{margin-top:18px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:130px}
+.fb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
+.fb .pair{display:flex;gap:2px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+.fb i{display:block;width:44%;max-width:10px;border-radius:4px 4px 2px 2px;min-height:2px}
+.fb i.r{background:var(--verde)}.fb i.c{background:var(--terra)}
+.fb small{font-size:10px;color:var(--ink3)}
+.ftable{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.ftable th{font-weight:400;color:var(--ink2);font-size:12px;text-align:right;padding:8px 6px 6px}
+.ftable th:first-child,.ftable td:first-child{text-align:left;padding-left:16px}
+.ftable td{padding:9px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.ftable td:last-child,.ftable th:last-child{padding-right:16px}
+.ftable .neg{color:var(--due)}.ftable .tot td{font-weight:500;background:var(--fill)}
+.rv{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.rv:first-child{border-top:0}
+.rv .tx{flex:1}.rv .tx b{font-weight:400;display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv .tx small{display:block;color:var(--ink2);font-size:13px;font-weight:300}
+.rv .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rv .v small{display:block;font-size:12px;color:var(--ink3);font-weight:300}
+.rv.miss .day{background:light-dark(rgba(188,95,77,.12),rgba(240,160,143,.14))}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px;color:var(--ink2)}
+.chip[aria-pressed=true]{background:var(--verde);border-color:transparent;color:#F5F1EB}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cx{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--line)}
+.cx:first-child{border-top:0}.cx .tx{flex:1}.cx .tx small{display:block;color:var(--ink2);font-size:13px;font-weight:300}
+.cx .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{margin:10px 6px 0;color:var(--ink3);font-size:13px;font-weight:300;text-wrap:balance}
+</style>
+<section id="fin" hidden>
+  <div class="fhead"><h2>Finanças</h2><div class="fyr"><button class="ib" id="fPrev" type="button" aria-label="Ano anterior"><svg width="10" height="16" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="fYear">2026</span><button class="ib" id="fNext" type="button" aria-label="Ano seguinte"><svg width="10" height="16" viewBox="0 0 12 20"><path d="m2 2 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+
+  <div class="glass fres">
+    <div class="big" id="fRes">0 €</div>
+    <p class="lbl" id="fResL">Resultado do ano</p>
+    <div class="k6">
+      <div class="kpi"><span>Receita</span><b id="fRec">0 €</b></div>
+      <div class="kpi"><span>Custos</span><b id="fCus">0 €</b></div>
+      <div class="kpi"><span>Noites</span><b id="fNoi">0</b></div>
+      <div class="kpi"><span>Ocupação</span><b id="fOcu">0%</b></div>
+      <div class="kpi"><span>Por noite</span><b id="fPN">0 €</b></div>
+      <div class="kpi"><span>Reservas</span><b id="fNR">0</b></div>
+    </div>
+    <div class="fbars" id="fBars"></div>
+    <div class="leg"><span><i style="background:var(--verde)"></i>Receita</span><span><i style="background:var(--terra)"></i>Custos</span></div>
+    <p class="note" id="fAviso" hidden></p>
+  </div>
+
+  <section class="sec" aria-labelledby="fmT"><h2 id="fmT">Mês a mês</h2>
+    <div class="glass" style="padding:4px 0;overflow:hidden"><div class="scroll"><table class="ftable"><thead><tr><th>Mês</th><th>Receita</th><th>Custos</th><th>Resultado</th></tr></thead><tbody id="fMeses"></tbody></table></div></div>
+  </section>
+
+  <section class="sec" aria-labelledby="frT"><h2 id="frT">Reservas</h2>
+    <p class="sub2">Valor recebido de cada estadia, sem a taxa turística a entregar.</p>
+    <div class="glass" style="padding:4px 0" id="fRes2"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="ffT"><h2 id="ffT">Custos fixos por mês</h2>
+    <div class="glass" style="padding:4px 0" id="fFixos"></div>
+    <form class="glass form" id="fxForm" novalidate style="margin-top:12px">
+      <div class="chips" id="fxCat"></div>
+      <div class="frow2"><div><label class="lbl" for="fxVal">Valor por mês</label><input class="fld" id="fxVal" inputmode="decimal" placeholder="0,00 €"></div>
+      <div><label class="lbl" for="fxDesde">A partir de</label><input class="fld" id="fxDesde" type="month"></div></div>
+      <label class="lbl" for="fxNota">Nota (opcional)</label><input class="fld" id="fxNota" maxlength="80">
+      <button class="btn full" type="submit">Adicionar custo fixo</button>
+      <p class="msg" id="fxMsg" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <section class="sec" aria-labelledby="fdT"><h2 id="fdT">Despesas</h2>
+    <div class="glass" style="padding:4px 0" id="fDesp"></div>
+    <form class="glass form" id="dForm" novalidate style="margin-top:12px">
+      <div class="chips" id="dCat"></div>
+      <div class="frow2"><div><label class="lbl" for="dVal">Valor</label><input class="fld" id="dVal" inputmode="decimal" placeholder="0,00 €"></div>
+      <div><label class="lbl" for="dMes">Mês</label><input class="fld" id="dMes" type="month"></div></div>
+      <label class="lbl" for="dNota">Nota (opcional)</label><input class="fld" id="dNota" maxlength="80" placeholder="Ex.: fatura EPAL de outubro">
+      <button class="btn full" type="submit">Adicionar despesa</button>
+      <p class="msg" id="dMsg" role="alert" hidden></p>
+    </form>
+  </section>
+</section>
+
+<dialog class="sheet" id="sRec" aria-labelledby="srT">
+  <div class="sh">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="shh"><h2 id="srT">Valor da reserva</h2><button type="button" data-close>Fechar</button></div>
+    <p id="srTx" style="margin:0 4px 14px;color:var(--ink2);font-weight:300"></p>
+    <form id="rForm" novalidate>
+      <div class="chips" id="rCanal"></div>
+      <label class="lbl" for="rVal">Valor que recebeste</label><input class="fld" id="rVal" inputmode="decimal" placeholder="0,00 €">
+      <div class="frow2"><div><label class="lbl" for="rCom">Comissão (opcional)</label><input class="fld" id="rCom" inputmode="decimal" placeholder="0,00 €"></div>
+      <div><label class="lbl" for="rTax">Taxa turística a entregar</label><input class="fld" id="rTax" inputmode="decimal" placeholder="0,00 €"></div></div>
+      <button class="btn full" type="submit">Guardar valor</button>
+      <p class="msg" id="rMsg" role="alert" hidden></p>
+    </form>
+  </div>
+</dialog>
 <p class="foot"><svg class="sym" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="853.64 359.91 212.71 360.18" fill="currentColor"><path d="M 899.964844 655.683594 L 960 403.914062 L 1020.035156 655.683594 Z M 1040.867188 655.683594 L 970.339844 359.910156 L 949.660156 359.910156 L 879.132812 655.683594 L 853.644531 655.683594 L 853.644531 720.089844 L 873.90625 720.089844 L 873.90625 675.945312 L 1046.09375 675.945312 L 1046.09375 720.089844 L 1066.355469 720.089844 L 1066.355469 655.683594 Z M 1040.867188 655.683594 "/></svg><span id="foot">Cada registo guarda quem o fez. Cada pagamento guarda quem pagou.</span></p>
 
 </div>
@@ -395,7 +509,7 @@ const DIAS=["dom","seg","ter","qua","qui","sex","sáb"];
 const FOOT="Cada registo guarda quem o fez. Cada pagamento guarda quem pagou.";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const eur=n=>(Math.round(n*100)/100).toLocaleString("pt-PT")+" €";
+const eur=n=>{const v=Math.round(n*100)/100;return v.toLocaleString("pt-PT",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+"\u00a0€"};
 const pad=n=>String(n).padStart(2,"0");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const mLabel=m=>{const [y,mm]=m.split("-");const s=MESES[+mm-1]||"";return s.charAt(0).toUpperCase()+s.slice(1)+" "+y};
@@ -525,11 +639,11 @@ async function load(){
     sb.from("registos").select("*").order("data",{ascending:false}).limit(2000),
     sb.from("pagamentos").select("*"),
     sb.from("membros").select("user_id,nome,papel,ativo,pendente,criado").order("criado"),
-    sb.from("reservas").select("uid,checkin,checkout,hospede,noites").gte("checkout",addDias(today(),-45)).order("checkout")]);
+    sb.from("reservas").select("uid,checkin,checkout,hospede,noites,ref").gte("checkout",addDias(today(),-400)).order("checkout")]);
   reservas=rv.data||[];
   if(r.error||p.error||m.error){$("foot").textContent="Não foi possível carregar os registos. Verifique a ligação à internet.";return false}
   regs=r.data||[];pags={};(p.data||[]).forEach(x=>pags[x.mes]=x);membros=m.data||[];
-  $("foot").textContent=FOOT;draw();drawPessoas();return true;
+  $("foot").textContent=FOOT;draw();drawPessoas();if(finOn)drawFin();return true;
 }
 function subscribe(){
   if(chan)return;
@@ -551,6 +665,7 @@ async function start(session){
     $("espera").hidden=false;return}
   me={...m,email:session.user.email};isAdm=m.papel==="dona";
   $("meName").textContent=m.nome.split(" ")[0];$("meAv").textContent=m.nome.trim().charAt(0).toUpperCase();$("me").hidden=false;
+  $("finBtn").hidden=!isAdm;
   $("cNome").textContent=m.nome;$("cEmail").textContent=me.email;
   $("login").hidden=true;$("app").hidden=false;
   $("fdata").value=today();$("fdata").max=today();
@@ -696,10 +811,95 @@ $("pushOn").onclick=ligarPush;
 $("pushX").onclick=()=>{try{localStorage.setItem("push-x","1")}catch(_){}$("pushCard").hidden=true};
 $("nBtn").onclick=async()=>{(await pushSub())?desligarPush():ligarPush()};
 
+
+/* finanças (só gestão) */
+const CAT={agua:"Água",luz:"Luz",jardineiro:"Jardineiro",emprestimo:"Empréstimo",ynnov:"Ynnov",outro:"Outro"};
+const CANAIS=["Booking","Direta","Airbnb","Outro"];
+let receitas=[],custos=[],fixos=[],finYear=+today().slice(0,4),finOn=false,fxCat="emprestimo",dCat="agua",rCanal="Booking",rRes=null;
+const num=v=>{const n=parseFloat(String(v||"").replace(/\s|€/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."));return isFinite(n)?Math.round(n*100)/100:NaN};
+const liq=r=>(+r.recebido||0)-(+r.taxa_turistica_entregar||0);
+const chips=(el,list,sel)=>{$(el).innerHTML=list.map(([k,l])=>`<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="${k===sel}">${esc(l)}</button>`).join("")};
+async function loadFin(){
+  if(!isAdm)return;
+  const [a,b,c]=await Promise.all([sb.from("receitas").select("*").order("checkin"),sb.from("custos").select("*").order("mes"),sb.from("custos_fixos").select("*").order("desde")]);
+  receitas=a.data||[];custos=b.data||[];fixos=c.data||[];drawFin();
+}
+function fixosDoMes(m){return fixos.filter(f=>f.desde<=m&&(!f.ate||f.ate>=m)).reduce((x,f)=>x+(+f.valor||0),0)}
+function drawFin(){
+  if(!isAdm||!finOn)return;
+  const y=String(finYear),hojeM=today().slice(0,7);
+  $("fYear").textContent=y;
+  const conf=receitas.filter(r=>r.estado==="confirmada"&&r.checkin.startsWith(y));
+  const linhas=[];let R=0,L=0,O=0,N=0;
+  for(let k=1;k<=12;k++){const m=y+"-"+pad(k),fut=m>hojeM;
+    const rec=conf.filter(r=>r.checkin.slice(0,7)===m).reduce((a,r)=>a+liq(r),0);
+    const lim=sum(regs.filter(r=>mesDe(r)===m));
+    const out=(fut?0:fixosDoMes(m))+custos.filter(c=>c.mes===m).reduce((a,c)=>a+(+c.valor||0),0);
+    linhas.push({m,k,rec,lim,out,res:rec-lim-out,fut});R+=rec;L+=lim;O+=out}
+  conf.forEach(r=>N+=(+r.noites||0));
+  const C=L+O,res=R-C;
+  $("fRes").textContent=eur(Math.round(res));$("fRes").classList.toggle("neg",res<0);
+  $("fResL").textContent=y===hojeM.slice(0,4)?"Resultado de "+y+" até agora":"Resultado de "+y;
+  $("fRec").textContent=eur(Math.round(R));$("fCus").textContent=eur(Math.round(C));$("fNoi").textContent=N;
+  const dias=y<hojeM.slice(0,4)?365:y>hojeM.slice(0,4)?0:Math.round((Date.parse(today())-Date.parse(y+"-01-01"))/864e5)+1;
+  $("fOcu").textContent=dias?Math.round(N/dias*100)+"%":"—";
+  $("fPN").textContent=N?eur(Math.round(R/N)):"—";$("fNR").textContent=conf.length;
+  const mx=Math.max(1,...linhas.map(l=>Math.max(l.rec,l.lim+l.out)));
+  $("fBars").innerHTML=linhas.map(l=>`<div class="fb" title="${esc(MESES[l.k-1])}"><div class="pair"><i class="r" style="height:${Math.round(l.rec/mx*100)}%"></i><i class="c" style="height:${Math.round((l.lim+l.out)/mx*100)}%"></i></div><small>${esc(MESES[l.k-1].charAt(0).toUpperCase()+MESES[l.k-1].slice(1,3))}</small></div>`).join("");
+  $("fMeses").innerHTML=linhas.filter(l=>l.rec||l.lim||l.out).map(l=>`<tr><td>${esc(MESES[l.k-1].charAt(0).toUpperCase()+MESES[l.k-1].slice(1))}</td><td>${eur(Math.round(l.rec))}</td><td>${eur(Math.round(l.lim+l.out))}</td><td class="${l.res<0?"neg":""}">${eur(Math.round(l.res))}</td></tr>`).join("")+`<tr class="tot"><td>Total</td><td>${eur(Math.round(R))}</td><td>${eur(Math.round(L+O))}</td><td class="${res<0?"neg":""}">${eur(Math.round(res))}</td></tr>`;
+  // reservas: valores conhecidos e reservas do Ynnov sem valor
+  const temValor=c=>receitas.some(r=>r.estado==="confirmada"&&r.checkin===c);
+  const falta=reservas.filter(x=>x.checkin.startsWith(y)&&x.checkin<=today()&&!temValor(x.checkin));
+  const lista=[...conf.map(r=>({t:"r",d:r.checkin,r})),...falta.map(x=>({t:"f",d:x.checkin,x}))].sort((a,b)=>b.d.localeCompare(a.d));
+  $("fAviso").hidden=!falta.length;$("fAviso").textContent=falta.length?`Faltam os valores de ${falta.length} ${falta.length===1?"reserva":"reservas"} de ${y} (Booking ou diretas). O resultado ainda não as inclui.`:"";
+  $("fRes2").innerHTML=lista.length?lista.map(o=>{const d=new Date(o.d+"T12:00");
+    if(o.t==="r"){const r=o.r;return `<div class="rv"><div class="day"><b>${d.getDate()}</b><span>${esc(MESES[d.getMonth()].slice(0,3))}</span></div><div class="tx"><b>${esc(r.hospede)}</b><small>${esc(r.canal)}, ${r.noites} ${r.noites===1?"noite":"noites"}${r.hospedes?", "+esc(r.hospedes):""}</small>${r.nota?`<small>${esc(r.nota)}</small>`:""}</div><div class="v">${eur(liq(r))}<small>${r.noites?eur(Math.round(liq(r)/r.noites))+" por noite":""}</small></div></div>`}
+    const x=o.x;return `<div class="rv miss"><div class="day"><b>${d.getDate()}</b><span>${esc(MESES[d.getMonth()].slice(0,3))}</span></div><div class="tx"><b>${esc(x.hospede)}</b><small>${x.noites} ${x.noites===1?"noite":"noites"}, sem valor</small></div><button class="reg" type="button" data-rv="${esc(x.uid)}">Adicionar valor</button></div>`}).join(""):`<div class="empty">Sem reservas em ${esc(y)}.</div>`;
+  // custos fixos e despesas
+  $("fFixos").innerHTML=fixos.length?fixos.map(f=>`<div class="cx"><div class="tx">${esc(CAT[f.categoria]||f.categoria)}<small>Desde ${esc(mLabel(f.desde).toLowerCase())}${f.ate?" até "+esc(mLabel(f.ate).toLowerCase()):""}${f.nota?", "+esc(f.nota):""}</small></div><span class="v">${eur(+f.valor)} por mês</span><button class="del" type="button" data-fx="${esc(f.id)}" aria-label="Apagar custo fixo"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`).join(""):`<div class="empty">Ainda sem custos fixos. Junte aqui o empréstimo e o jardineiro, se for um valor certo por mês.</div>`;
+  const dy=custos.filter(c=>c.mes.startsWith(y)).sort((a,b)=>b.mes.localeCompare(a.mes));
+  $("fDesp").innerHTML=dy.length?dy.map(c=>`<div class="cx"><div class="tx">${esc(CAT[c.categoria]||c.categoria)}<small>${esc(mLabel(c.mes))}${c.nota?", "+esc(c.nota):""}</small></div><span class="v">${eur(+c.valor)}</span><button class="del" type="button" data-dc="${esc(c.id)}" aria-label="Apagar despesa"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`).join(""):`<div class="empty">Sem despesas em ${esc(y)}. Junte aqui a água e a luz de cada mês.</div>`;
+}
+function setFin(on){finOn=on;$("finBtn").setAttribute("aria-pressed",on);$("fin").hidden=!on;$("app").hidden=on;
+  if(on){chips("fxCat",Object.entries(CAT),fxCat);chips("dCat",Object.entries(CAT),dCat);$("fxDesde").value=$("fxDesde").value||today().slice(0,7);$("dMes").value=$("dMes").value||today().slice(0,7);loadFin()}
+  window.scrollTo({top:0})}
+$("finBtn").onclick=()=>setFin(!finOn);
+$("fPrev").onclick=()=>{finYear--;drawFin()};$("fNext").onclick=()=>{finYear++;drawFin()};
+$("fxCat").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){fxCat=b.dataset.k;chips("fxCat",Object.entries(CAT),fxCat)}});
+$("dCat").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){dCat=b.dataset.k;chips("dCat",Object.entries(CAT),dCat)}});
+$("rCanal").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){rCanal=b.dataset.k;chips("rCanal",CANAIS.map(c=>[c,c]),rCanal)}});
+$("fxForm").addEventListener("submit",async e=>{e.preventDefault();msg("fxMsg","");
+  const v=num($("fxVal").value),d=$("fxDesde").value;
+  if(!(v>=0)||!$("fxVal").value){msg("fxMsg","Escreva o valor por mês.");return}
+  if(!/^\d{4}-\d{2}$/.test(d)){msg("fxMsg","Escolha o mês de início.");return}
+  const {error}=await sb.from("custos_fixos").insert({categoria:fxCat,valor:v,desde:d,nota:$("fxNota").value.trim()});
+  if(error){msg("fxMsg","Não foi possível guardar. Tente de novo.");return}
+  $("fxVal").value="";$("fxNota").value="";toast("Custo fixo adicionado");loadFin()});
+$("dForm").addEventListener("submit",async e=>{e.preventDefault();msg("dMsg","");
+  const v=num($("dVal").value),m=$("dMes").value;
+  if(!(v>=0)||!$("dVal").value){msg("dMsg","Escreva o valor.");return}
+  if(!/^\d{4}-\d{2}$/.test(m)){msg("dMsg","Escolha o mês.");return}
+  const {error}=await sb.from("custos").insert({categoria:dCat,valor:v,mes:m,nota:$("dNota").value.trim()});
+  if(error){msg("dMsg","Não foi possível guardar. Tente de novo.");return}
+  $("dVal").value="";$("dNota").value="";toast("Despesa adicionada");loadFin()});
+$("fFixos").addEventListener("click",async e=>{const b=e.target.closest("[data-fx]");if(!b)return;await sb.from("custos_fixos").delete().eq("id",b.dataset.fx);toast("Custo fixo apagado");loadFin()});
+$("fDesp").addEventListener("click",async e=>{const b=e.target.closest("[data-dc]");if(!b)return;await sb.from("custos").delete().eq("id",b.dataset.dc);toast("Despesa apagada");loadFin()});
+$("fRes2").addEventListener("click",e=>{const b=e.target.closest("[data-rv]");if(!b)return;rRes=reservas.find(x=>x.uid===b.dataset.rv);if(!rRes)return;
+  const ci=new Date(rRes.checkin+"T12:00"),co=new Date(rRes.checkout+"T12:00");
+  $("srTx").textContent=`${rRes.hospede}, de ${ci.getDate()} de ${MESES[ci.getMonth()]} a ${co.getDate()} de ${MESES[co.getMonth()]} (${rRes.noites} ${rRes.noites===1?"noite":"noites"}).`;
+  rCanal="Booking";chips("rCanal",CANAIS.map(c=>[c,c]),rCanal);$("rVal").value="";$("rCom").value="";$("rTax").value="";msg("rMsg","");$("sRec").showModal()});
+$("rForm").addEventListener("submit",async e=>{e.preventDefault();msg("rMsg","");if(!rRes)return;
+  const v=num($("rVal").value),c=$("rCom").value?num($("rCom").value):0,t=$("rTax").value?num($("rTax").value):0;
+  if(!(v>=0)||!$("rVal").value){msg("rMsg","Escreva o valor que recebeste.");return}
+  if(!(c>=0)||!(t>=0)){msg("rMsg","Confirme os valores da comissão e da taxa turística.");return}
+  const {error}=await sb.from("receitas").insert({canal:rCanal,codigo:"ynnov-"+(rRes.ref||rRes.uid),hospede:rRes.hospede,checkin:rRes.checkin,checkout:rRes.checkout,noites:rRes.noites,recebido:v,comissao:c,taxa_turistica_entregar:t,fonte:"Manual"});
+  if(error){msg("rMsg",error.code==="23505"?"Esta reserva já tem valor.":"Não foi possível guardar. Tente de novo.");return}
+  $("sRec").close();toast("Valor guardado");loadFin()});
+
 /* conta e pessoas */
 document.querySelectorAll("dialog").forEach(d=>{d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-close]"))d.close()})});
 $("me").onclick=()=>{drawPush();msg("cmsg","");$("cok").hidden=true;msg("pmsg","");$("pok").hidden=true;drawPessoas();$("sconta").showModal()};
-$("sair").onclick=async()=>{$("sconta").close();if(chan){sb.removeChannel(chan);chan=null}await sb.auth.signOut();me=null;regs=[];start(null)};
+$("sair").onclick=async()=>{$("sconta").close();if(finOn)setFin(false);$("finBtn").hidden=true;if(chan){sb.removeChannel(chan);chan=null}await sb.auth.signOut();me=null;regs=[];start(null)};
 $("cform").addEventListener("submit",async e=>{
   e.preventDefault();msg("cmsg","");$("cok").hidden=true;
   const pw=$("cpass").value;if(pw.length<8){msg("cmsg","A palavra-passe precisa de 8 caracteres ou mais.");return}
