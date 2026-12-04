@@ -171,6 +171,18 @@ textarea{width:100%;border:0;background:transparent;resize:none;font-size:16px;p
 .full{width:100%}
 .msg{margin:10px 4px 0;font-size:15px;color:var(--bad)}
 </style>
+<style>
+.push{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 18px;margin-top:14px}
+.push .tx{flex:1;font-size:15px;line-height:1.35}
+.push .tx small{display:block;color:var(--ink2);font-weight:300;font-size:13px;margin-top:2px;text-wrap:balance}
+.push .btn{min-height:44px;padding:0 16px;font-size:15px;flex:none}
+.push .x{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--ink3);flex:none}
+</style>
+<div class="glass push" id="pushCard" hidden>
+  <div class="tx"><span id="pushT">Receber avisos neste telemóvel</span><small id="pushS"></small></div>
+  <button class="btn" id="pushOn" type="button">Ativar</button>
+  <button class="x" id="pushX" type="button" aria-label="Agora não"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
 <section class="sec" aria-labelledby="ftitle">
   <h2 id="ftitle">Registar limpeza</h2>
   <form class="glass form" id="form" novalidate>
@@ -287,6 +299,8 @@ dialog.sheet::backdrop{background:rgba(20,20,20,.35)}
       <div class="grp" id="plist" style="margin-top:0"></div>
       <p class="msg" id="pmsg" role="alert" hidden></p><p class="ok-msg" id="pok" role="status" hidden></p>
     </div>
+    <h3>Notificações</h3>
+    <div class="grp" style="margin-top:0"><div class="mrow"><div class="n"><span id="nEst">—</span><small id="nSub"></small></div><div class="acts"><button class="lk" type="button" id="nBtn" hidden></button></div></div></div>
     <h3>Mudar palavra-passe</h3>
     <form id="cform" novalidate>
       <label class="sr" for="cpass">Nova palavra-passe</label><input class="fld" id="cpass" type="password" autocomplete="new-password" placeholder="Nova palavra-passe, 8 caracteres ou mais">
@@ -444,7 +458,7 @@ async function start(session){
   $("cNome").textContent=m.nome;$("cEmail").textContent=me.email;
   $("login").hidden=true;$("app").hidden=false;
   $("fdata").value=today();$("fdata").max=today();
-  draw();await load();subscribe();
+  draw();await load();subscribe();drawPush();
 }
 
 /* login */
@@ -522,9 +536,46 @@ $("mconfirm").addEventListener("click",async e=>{
     confirming=false;toast(error?"Só a gestão pode marcar pagamentos":"Mês marcado como pago");await load()}
 });
 
+/* notificações */
+const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const pushOK="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const b64=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+const avisosTxt=()=>isAdm?"Um aviso sempre que for registada uma limpeza e um lembrete por dia quando um mês acabado estiver por pagar.":"Um aviso no último dia de cada mês para registar tudo e outro quando a Joana pagar.";
+async function pushSub(){if(!pushOK)return null;try{const r=await navigator.serviceWorker.ready;return await r.pushManager.getSubscription()}catch(_){return null}}
+async function drawPush(){
+  const sub=await pushSub(),perm=pushOK?Notification.permission:"default",dis=(()=>{try{return localStorage.getItem("push-x")==="1"}catch(_){return false}})();
+  let est,subt,btn="";
+  if(!pushOK){est="Notificações desligadas";subt=iOS&&!standalone?"Para as receber, instale a app: no Safari toque em Partilhar e depois em Adicionar ao ecrã principal. Depois abra a app pelo ícone.":"Este navegador não permite notificações."}
+  else if(perm==="denied"){est="Notificações bloqueadas";subt="Para as ligar, vá a Definições, Notificações, Limpezas e permita."}
+  else if(sub){est="Notificações ligadas neste telemóvel";subt=avisosTxt();btn="Desligar"}
+  else{est="Notificações desligadas";subt=avisosTxt();btn="Ligar"}
+  $("nEst").textContent=est;$("nSub").textContent=subt;$("nBtn").textContent=btn;$("nBtn").hidden=!btn;
+  $("pushS").textContent=avisosTxt();
+  $("pushCard").hidden=!(pushOK&&perm==="default"&&!sub&&!dis);
+}
+async function ligarPush(){
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=="granted"){toast("Notificações não permitidas");drawPush();return}
+    const {data,error}=await sb.functions.invoke("notificar",{body:{acao:"chave"}});
+    if(error||!data?.chave)throw 0;
+    const r=await navigator.serviceWorker.ready;
+    const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(data.chave)});
+    const j=sub.toJSON();
+    const {error:e2}=await sb.from("push_subs").insert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth});
+    if(e2&&e2.code!=="23505")throw 0;
+    toast("Notificações ligadas");
+  }catch(_){toast("Não foi possível ligar as notificações. Tente de novo.")}
+  drawPush();
+}
+async function desligarPush(){const sub=await pushSub();if(sub){await sb.from("push_subs").delete().eq("endpoint",sub.endpoint);await sub.unsubscribe().catch(()=>{})}toast("Notificações desligadas");drawPush()}
+$("pushOn").onclick=ligarPush;
+$("pushX").onclick=()=>{try{localStorage.setItem("push-x","1")}catch(_){}$("pushCard").hidden=true};
+$("nBtn").onclick=async()=>{(await pushSub())?desligarPush():ligarPush()};
+
 /* conta e pessoas */
 document.querySelectorAll("dialog").forEach(d=>{d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-close]"))d.close()})});
-$("me").onclick=()=>{msg("cmsg","");$("cok").hidden=true;msg("pmsg","");$("pok").hidden=true;drawPessoas();$("sconta").showModal()};
+$("me").onclick=()=>{drawPush();msg("cmsg","");$("cok").hidden=true;msg("pmsg","");$("pok").hidden=true;drawPessoas();$("sconta").showModal()};
 $("sair").onclick=async()=>{$("sconta").close();if(chan){sb.removeChannel(chan);chan=null}await sb.auth.signOut();me=null;regs=[];start(null)};
 $("cform").addEventListener("submit",async e=>{
   e.preventDefault();msg("cmsg","");$("cok").hidden=true;
