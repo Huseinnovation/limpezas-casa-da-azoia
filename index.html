@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Limpezas Casa da Azóia</title>
+<meta name="theme-color" content="#F5F1EB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101413" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Limpezas">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<style>
+/* VOICE: calma e clara, para usar no telemóvel no fim de cada limpeza.
+   IDEA: a caderneta do mês da Casa da Azóia — cada serviço soma-se ao recibo do mês, com quem fez e quem pagou.
+   PICTURE: o mês sobre a vista de mar da casa, com o total grande em branco.
+   COLOUR and TYPE: marca Casa da Azóia — cal, verde, azul, terra, areia, tinta; letra leve (The Future, com recurso ao sistema).
+   LAYOUT: uma coluna centrada como o guia de hóspedes; mês, registar, lista do mês, histórico. */
+:root{color-scheme:light dark;
+--azul:#3B79D3;--verde:#005A4D;--terra:#BC5F4D;--areia:#CEA988;--cal:#F5F1EB;--tinta:#141414;
+--bg:light-dark(#F5F1EB,#101413);--ink:light-dark(#141414,#f1ede6);--ink2:light-dark(#5e5a54,#b9b2a8);--ink3:light-dark(#7b756c,#8f897f);
+--card:light-dark(rgba(255,255,255,.58),rgba(34,40,38,.62));--edge:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.08));
+--line:light-dark(rgba(20,20,20,.08),rgba(255,255,255,.09));--fill:light-dark(rgba(20,20,20,.06),rgba(255,255,255,.08));
+--pri:light-dark(#005A4D,#3fb59f);--priInk:light-dark(#F5F1EB,#0b1715);--link:light-dark(#2a64b8,#7fb0f0);
+--ok:light-dark(#005A4D,#5fd0b8);--due:light-dark(#9c4637,#f0a08f);--bad:light-dark(#a8321f,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 17px/1.45 "The Future",-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;
+background:radial-gradient(900px 520px at 0% -10%,rgba(59,121,211,.16),transparent 60%),radial-gradient(800px 520px at 110% 15%,rgba(206,169,136,.35),transparent 60%),radial-gradient(800px 600px at 50% 120%,rgba(0,90,77,.12),transparent 60%),var(--bg);background-attachment:fixed}
+.wrap{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom))}
+.glass{background:var(--card);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border:1px solid var(--edge);border-radius:28px;box-shadow:0 12px 32px rgba(60,45,30,.08),0 1px 0 rgba(255,255,255,.5) inset}
+@media (prefers-reduced-transparency:reduce){.glass{background:light-dark(#fff,#1d2321);-webkit-backdrop-filter:none;backdrop-filter:none}}
+h1,h2,h3{font-weight:400;text-wrap:balance;margin:0}p{text-wrap:pretty}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 2px 18px}
+.logo{display:block;width:min(210px,56vw);height:auto;color:var(--ink)}
+.top small{display:block;font-size:13px;color:var(--ink3);margin-top:8px;font-weight:300}
+.me{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 6px 4px 4px;border:0;border-radius:999px;background:transparent;font-size:15px;color:var(--ink);text-align:right}
+.me .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--verde);color:#F5F1EB;font-size:15px;flex:none}
+</style>
+<header class="top">
+  <div><h1 class="sr">Casa da Azóia — limpezas</h1><svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="275.11 431.02 1369.78 217.97" fill="currentColor"><path d="M 314.089844 648.984375 C 292.597656 648.984375 275.109375 631.5 275.109375 610.007812 L 275.109375 539.933594 C 275.109375 518.441406 292.597656 500.957031 314.089844 500.957031 C 335.582031 500.957031 353.066406 518.441406 353.066406 539.933594 L 340.804688 539.933594 C 340.804688 525.203125 328.820312 513.21875 314.089844 513.21875 C 299.359375 513.21875 287.375 525.203125 287.375 539.933594 L 287.375 610.007812 C 287.375 624.738281 299.359375 636.722656 314.089844 636.722656 C 328.820312 636.722656 340.804688 624.738281 340.804688 610.007812 L 353.066406 610.007812 C 353.066406 631.5 335.582031 648.984375 314.089844 648.984375 "/><path d="M 525.589844 648.984375 L 525.589844 636.722656 C 540.320312 636.722656 552.304688 624.738281 552.304688 610.007812 L 552.304688 539.933594 C 552.304688 518.441406 569.789062 500.957031 591.28125 500.957031 L 591.28125 513.21875 C 576.550781 513.21875 564.566406 525.203125 564.566406 539.933594 L 564.566406 610.007812 C 564.566406 631.5 547.082031 648.984375 525.589844 648.984375 "/><path d="M 402.996094 610.007812 L 439.328125 457.644531 L 475.65625 610.007812 Z M 488.265625 610.007812 L 445.585938 431.015625 L 433.070312 431.015625 L 390.390625 610.007812 L 374.964844 610.007812 L 374.964844 648.984375 L 387.226562 648.984375 L 387.226562 622.269531 L 491.429688 622.269531 L 491.429688 648.984375 L 503.691406 648.984375 L 503.691406 610.007812 Z M 488.265625 610.007812 "/><path d="M 628.949219 610.007812 L 665.277344 457.644531 L 701.609375 610.007812 Z M 714.21875 610.007812 L 671.535156 431.015625 L 659.023438 431.015625 L 616.34375 610.007812 L 600.917969 610.007812 L 600.917969 648.984375 L 613.179688 648.984375 L 613.179688 622.269531 L 717.378906 622.269531 L 717.378906 648.984375 L 729.640625 648.984375 L 729.640625 610.007812 Z M 714.21875 610.007812 "/><path d="M 945.121094 610.007812 L 981.449219 457.644531 L 1017.78125 610.007812 Z M 1030.386719 610.007812 L 987.707031 431.015625 L 975.195312 431.015625 L 932.511719 610.007812 L 917.089844 610.007812 L 917.089844 648.984375 L 929.351562 648.984375 L 929.351562 622.269531 L 1033.550781 622.269531 L 1033.550781 648.984375 L 1045.8125 648.984375 L 1045.8125 610.007812 Z M 1030.386719 610.007812 "/><path d="M 829.496094 636.722656 L 856.210938 636.722656 C 870.941406 636.722656 882.925781 624.738281 882.925781 610.007812 L 882.925781 539.933594 C 882.925781 525.203125 870.941406 513.21875 856.210938 513.21875 L 829.496094 513.21875 Z M 856.210938 648.984375 L 817.234375 648.984375 L 817.234375 500.957031 L 856.210938 500.957031 C 877.703125 500.957031 895.191406 518.441406 895.191406 539.933594 L 895.191406 610.007812 C 895.191406 631.5 877.703125 648.984375 856.210938 648.984375 "/><path d="M 1161.4375 610.007812 L 1197.765625 457.644531 L 1234.097656 610.007812 Z M 1246.703125 610.007812 L 1204.023438 431.015625 L 1191.511719 431.015625 L 1148.828125 610.007812 L 1133.40625 610.007812 L 1133.40625 648.984375 L 1145.667969 648.984375 L 1145.667969 622.269531 L 1249.867188 622.269531 L 1249.867188 648.984375 L 1262.128906 648.984375 L 1262.128906 610.007812 Z M 1246.703125 610.007812 "/><path d="M 1544.195312 610.007812 L 1580.527344 457.644531 L 1616.855469 610.007812 Z M 1629.464844 610.007812 L 1586.78125 431.015625 L 1574.269531 431.015625 L 1531.589844 610.007812 L 1516.164062 610.007812 L 1516.164062 648.984375 L 1528.425781 648.984375 L 1528.425781 622.269531 L 1632.625 622.269531 L 1632.625 648.984375 L 1644.890625 648.984375 L 1644.890625 610.007812 Z M 1629.464844 610.007812 "/><path d="M 1332.457031 648.984375 L 1284.027344 648.984375 L 1316.875 513.21875 L 1284.027344 513.21875 L 1284.027344 500.957031 L 1332.457031 500.957031 L 1299.609375 636.722656 L 1332.457031 636.722656 Z M 1332.457031 648.984375 "/><path d="M 1482.003906 500.957031 L 1445.835938 500.957031 L 1445.835938 513.21875 L 1482.003906 513.21875 L 1482.003906 648.984375 L 1494.265625 648.984375 L 1494.265625 500.957031 Z M 1482.003906 500.957031 "/><path d="M 1393.332031 513.21875 C 1378.601562 513.21875 1366.617188 525.203125 1366.617188 539.933594 L 1366.617188 610.007812 C 1366.617188 624.738281 1378.601562 636.722656 1393.332031 636.722656 C 1408.066406 636.722656 1420.050781 624.738281 1420.050781 610.007812 L 1420.050781 539.933594 C 1420.050781 525.203125 1408.066406 513.21875 1393.332031 513.21875 M 1393.332031 648.984375 C 1371.839844 648.984375 1354.355469 631.5 1354.355469 610.007812 L 1354.355469 539.933594 C 1354.355469 518.441406 1371.839844 500.953125 1393.332031 500.953125 C 1414.828125 500.953125 1432.3125 518.441406 1432.3125 539.933594 L 1432.3125 610.007812 C 1432.3125 631.5 1414.828125 648.984375 1393.332031 648.984375 "/><path d="M 1417.550781 488.691406 L 1369.117188 488.691406 L 1369.117188 476.429688 L 1417.550781 476.429688 Z M 1417.550781 488.691406 "/></svg><small>Registo de limpezas</small></div>
+  <button class="me" id="me" type="button" hidden aria-label="Conta"><span id="meName"></span><span class="av" id="meAv" aria-hidden="true"></span></button>
+</header>
+
+<style>
+.hero{position:relative;overflow:hidden;border-radius:28px;color:#fff;padding:14px 14px 20px;min-height:300px;display:flex;flex-direction:column;box-shadow:0 18px 40px rgba(20,20,20,.18);background:#2d5d7a url(mar.jpg) center 40%/cover}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,30,45,.18) 0%,rgba(10,25,30,.05) 30%,rgba(8,22,24,.72) 100%)}
+.hero>*{position:relative}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mnav h2{font-size:17px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.ib{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.ib:disabled{opacity:.35;cursor:default}
+.hb{margin-top:auto;padding:0 6px;text-align:left}
+.total{font-size:clamp(52px,15vw,72px);font-weight:300;letter-spacing:-.035em;line-height:1;margin:0 0 6px;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+.sub{margin:0;font-size:15px;opacity:.92}
+.pill{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:7px 14px;border-radius:999px;font-size:14px;background:rgba(255,255,255,.92);color:#141414;text-wrap:balance}
+.pill i{width:8px;height:8px;border-radius:50%;flex:none}
+.pill.ok i{background:#005A4D}.pill.due i{background:#BC5F4D}
+.adm{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{min-height:50px;padding:0 22px;border-radius:999px;border:0;font-size:17px;background:var(--pri);color:var(--priInk)}
+.btn.light{background:rgba(255,255,255,.92);color:#005A4D}
+.btn.ghost{background:rgba(255,255,255,.18);color:#fff;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.btn:disabled{opacity:.45;cursor:default}
+.confirm{margin-top:14px;padding:16px;border-radius:22px;background:rgba(255,255,255,.94);color:#141414}
+.confirm p{margin:0 0 12px;font-size:15px}
+.confirm .adm{margin:0}
+.confirm .alt{background:rgba(20,20,20,.06);color:#141414}
+</style>
+<style>
+.login{padding:24px 18px 20px;margin-top:8px}
+.login h2{font-size:28px;font-weight:300;letter-spacing:-.02em;margin:0 4px 6px}
+.login p{margin:0 4px 18px;color:var(--ink2);font-weight:300}
+.fld{display:block;width:100%;min-height:52px;border:1px solid var(--line);border-radius:16px;background:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.05));padding:12px 16px;font-size:17px;margin-bottom:10px}
+.fld:focus{outline:2px solid var(--azul);outline-offset:0}
+.lbl{display:block;font-size:14px;color:var(--ink2);margin:0 6px 6px}
+.splash{display:grid;place-items:center;min-height:50vh;color:var(--ink3);font-weight:300}
+</style>
+<div class="splash" id="splash">A abrir…</div>
+<section class="glass login" id="login" hidden aria-labelledby="lgt">
+  <h2 id="lgt">Entrar</h2>
+  <p>Use o email e a palavra-passe que a Joana lhe deu.</p>
+  <form id="lform" novalidate>
+    <label class="lbl" for="lemail">Email</label>
+    <input class="fld" id="lemail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required>
+    <label class="lbl" for="lpass">Palavra-passe</label>
+    <input class="fld" id="lpass" type="password" autocomplete="current-password" required>
+    <button class="btn full" id="lbtn" type="submit" style="margin-top:8px">Entrar</button>
+    <p class="msg" id="lmsg" role="alert" hidden></p>
+  </form>
+</section>
+<main id="app" hidden>
+<section class="hero" aria-labelledby="mlabel">
+  <div class="mnav">
+    <button class="ib" id="prev" aria-label="Mês anterior"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h2 id="mlabel">—</h2>
+    <button class="ib" id="next" aria-label="Mês seguinte"><svg width="12" height="20" viewBox="0 0 12 20"><path d="m2 2 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="hb">
+    <div class="total" id="mtotal" aria-live="polite">0 €</div>
+    <p class="sub" id="mcount">A carregar…</p>
+    <div id="mstatus"></div>
+    <div class="adm" id="madm"></div>
+    <div id="mconfirm"></div>
+  </div>
+</section>
+
+<style>
+.sec{margin-top:30px}
+.sec>h2{font-size:21px;letter-spacing:-.01em;margin:0 2px 12px}
+.form{padding:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:var(--fill);gap:3px}
+.seg button{min-height:44px;border:0;border-radius:999px;background:transparent;font-size:15px;color:var(--ink2);padding:4px 8px;line-height:1.2}
+.seg button[aria-pressed=true]{background:light-dark(#fff,#3a4441);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.grp{margin-top:14px;border-radius:22px;background:light-dark(rgba(255,255,255,.72),rgba(255,255,255,.04));border:1px solid var(--line);overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:6px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row label,.row .lb{flex:1}
+.row small{display:block;color:var(--ink2);font-size:13px;font-weight:300}
+.row input[type=date]{border:0;background:var(--fill);border-radius:12px;padding:8px 10px;font-size:16px;min-height:40px}
+.step{display:flex;align-items:center;background:var(--fill);border-radius:999px;flex:none}
+.step button{width:44px;height:40px;border:0;background:transparent;font-size:22px;color:var(--link)}
+.step button:disabled{color:var(--ink3);opacity:.45}
+.step output{min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
+.tg{position:relative;width:51px;height:31px;flex:none}
+.tg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.tg span{position:absolute;inset:0;border-radius:99px;background:light-dark(#e2ddd5,#3a4441);transition:background .2s}
+.tg span::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.22);transition:transform .2s}
+.tg input:checked+span{background:var(--verde)}
+.tg input:checked+span::after{transform:translateX(20px)}
+.tg input:focus-visible+span{outline:3px solid var(--azul);outline-offset:2px}
+textarea{width:100%;border:0;background:transparent;resize:none;font-size:16px;padding:12px 0;min-height:48px}
+.sum{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:18px 4px 14px}
+.sum .lb{color:var(--ink2);font-size:14px;font-weight:300}
+.sum .lb b{display:block;color:var(--ink);font-weight:400;font-size:15px}
+.sum .v{font-size:36px;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.full{width:100%}
+.msg{margin:10px 4px 0;font-size:15px;color:var(--bad)}
+</style>
+<section class="sec" aria-labelledby="ftitle">
+  <h2 id="ftitle">Registar limpeza</h2>
+  <form class="glass form" id="form" novalidate>
+    <div class="seg" role="group" aria-label="Tipo de limpeza">
+      <button type="button" data-t="saida" aria-pressed="true">Saída de hóspedes</button>
+      <button type="button" data-t="parcial" aria-pressed="false">Limpeza parcial</button>
+    </div>
+    <div class="grp">
+      <div class="row"><label for="fdata">Dia</label><input type="date" id="fdata" required></div>
+    </div>
+    <div class="grp" id="gsaida">
+      <div class="row"><div class="lb">Suítes usadas<small>Casa toda, lavandaria e camas</small></div>
+        <div class="step"><button type="button" id="sm" aria-label="Menos uma suíte">−</button><output id="sv" aria-live="polite">1</output><button type="button" id="sp" aria-label="Mais uma suíte">+</button></div></div>
+    </div>
+    <div class="grp" id="gparcial" hidden></div>
+    <div class="grp"><div class="row"><label class="sr" for="fnota">Nota</label><textarea id="fnota" rows="1" maxlength="200" placeholder="Nota (opcional)"></textarea></div></div>
+    <div class="sum"><div class="lb">Valor deste registo<b id="fdesc">—</b></div><div class="v" id="fval">0 €</div></div>
+    <button class="btn full" id="fsave" type="submit">Registar limpeza</button>
+    <p class="msg" id="fmsg" role="alert" hidden></p>
+  </form>
+</section>
+
+<style>
+.list{padding:4px 0}
+.it{display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.day{width:46px;height:50px;flex:none;border-radius:16px;background:var(--fill);display:grid;place-content:center;text-align:center;line-height:1.05}
+.day b{font-size:20px;font-weight:400;font-variant-numeric:tabular-nums}
+.day span{font-size:12px;color:var(--ink2)}
+.it .tx{flex:1}
+.it .tx b{font-weight:400;display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .tx small{color:var(--ink2);font-size:14px;display:block;font-weight:300}
+.it .tx .by{color:var(--ink3);font-size:13px;margin-top:2px}
+.it .tx small,.row small,.sum .lb b,.foot,.pill,.hm small,.empty,.confirm p,.msg{text-wrap:balance}
+.it .val{font-variant-numeric:tabular-nums;white-space:nowrap}
+.del{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--ink3);flex:none;display:grid;place-items:center}
+.del:hover{background:var(--fill);color:var(--bad)}
+.empty{padding:28px 20px;text-align:center;color:var(--ink2);font-weight:300}
+.empty b{display:block;color:var(--ink);font-weight:400;margin-bottom:4px}
+</style>
+<section class="sec" aria-labelledby="ltitle">
+  <h2 id="ltitle">Neste mês</h2>
+  <div class="glass list" id="list"><div class="empty">A carregar…</div></div>
+</section>
+
+<style>
+.hist{padding:4px 0}
+.hm{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;border:0;border-top:1px solid var(--line);background:transparent;text-align:left}
+.hm:first-child{border-top:0}
+.hm .n{flex:1}
+.hm .n small{display:block;font-size:13px;color:var(--ink3);font-weight:300}
+.hm .s{font-size:14px}
+.hm .s.ok{color:var(--ok)}.hm .s.due{color:var(--due)}
+.hm .v{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:72px;text-align:right}
+details.tab{margin-top:28px}
+details.tab summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--link);font-size:15px}
+details.tab summary::-webkit-details-marker{display:none}
+.pt{padding:6px 16px 12px;margin-top:8px}
+.pt h3{font-size:15px;margin:14px 0 6px;color:var(--ink2)}
+.pt table{width:100%;border-collapse:collapse;font-size:15px;font-weight:300}
+.pt td{padding:8px 0;border-top:1px solid var(--line)}
+.pt td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:12px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,160%);display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px;border-radius:999px;transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:9;max-width:calc(100% - 32px);background:light-dark(rgba(255,255,255,.94),rgba(40,46,44,.94))!important}
+.toast{visibility:hidden}.toast.on{transform:translate(-50%,0);visibility:visible}
+.toast button{border:0;background:var(--fill);color:var(--link);border-radius:999px;min-height:40px;padding:0 16px}
+.foot{margin:24px 4px 0;text-align:center;color:var(--ink3);font-size:13px;font-weight:300}
+.sym{display:block;width:16px;margin:0 auto 10px;color:var(--areia)}
+</style>
+<section class="sec" aria-labelledby="htitle">
+  <h2 id="htitle">Histórico</h2>
+  <div class="glass hist" id="hist"><div class="empty">Ainda sem meses registados.</div></div>
+</section>
+
+<details class="tab">
+  <summary>Ver tabela de preços</summary>
+  <div class="glass pt" id="ptab"></div>
+</details>
+</main>
+<p class="foot"><svg class="sym" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="853.64 359.91 212.71 360.18" fill="currentColor"><path d="M 899.964844 655.683594 L 960 403.914062 L 1020.035156 655.683594 Z M 1040.867188 655.683594 L 970.339844 359.910156 L 949.660156 359.910156 L 879.132812 655.683594 L 853.644531 655.683594 L 853.644531 720.089844 L 873.90625 720.089844 L 873.90625 675.945312 L 1046.09375 675.945312 L 1046.09375 720.089844 L 1066.355469 720.089844 L 1066.355469 655.683594 Z M 1040.867188 655.683594 "/></svg><span id="foot">Cada registo guarda quem o fez. Cada pagamento guarda quem pagou.</span></p>
+
+</div>
+
+
+
+<style>
+dialog.sheet{border:0;padding:0;margin:auto auto 0;width:min(560px,100%);max-height:88vh;border-radius:28px 28px 0 0;background:light-dark(#F5F1EB,#161b1a);color:var(--ink);box-shadow:0 -10px 40px rgba(0,0,0,.18)}
+dialog.sheet::backdrop{background:rgba(20,20,20,.35)}
+@media(min-width:600px){dialog.sheet{margin:auto;border-radius:28px}}
+.sh{padding:10px 18px calc(22px + env(safe-area-inset-bottom));overflow:auto;max-height:88vh}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--fill);margin:0 auto 10px}
+.shh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.shh h2{font-size:21px}
+.shh button{min-height:44px;padding:0 14px;border:0;border-radius:999px;background:var(--fill);color:var(--link)}
+.sh h3{font-size:15px;color:var(--ink2);margin:20px 6px 8px}
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 16px;min-height:56px;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mrow .n{flex:1 1 100%}.mrow .acts{display:flex;gap:16px;margin:-4px 0 2px}.mrow .n small{display:block;font-size:13px;color:var(--ink2);font-weight:300}
+.lk{border:0;background:transparent;color:var(--link);min-height:44px;padding:0 4px;font-size:15px}
+.lk.bad{color:var(--bad)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:var(--fill);gap:3px;margin-bottom:10px}
+.seg2 button{min-height:40px;border:0;border-radius:999px;background:transparent;font-size:15px;color:var(--ink2)}
+.seg2 button[aria-pressed=true]{background:light-dark(#fff,#3a4441);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.ok-msg{margin:10px 4px 0;font-size:15px;color:var(--ok)}
+</style>
+<dialog class="sheet" id="sconta" aria-labelledby="sct">
+  <div class="sh">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="shh"><h2 id="sct">Conta</h2><button type="button" data-close>Fechar</button></div>
+    <div class="grp" style="margin-top:0"><div class="mrow"><div class="n"><span id="cNome"></span><small id="cEmail"></small></div></div></div>
+    <div id="pessoas" hidden>
+      <h3>Pessoas com acesso</h3>
+      <div class="grp" id="plist" style="margin-top:0"></div>
+      <h3>Adicionar pessoa</h3>
+      <form id="pform" novalidate>
+        <div class="seg2" role="group" aria-label="Papel"><button type="button" data-p="limpeza" aria-pressed="true">Limpeza</button><button type="button" data-p="dona" aria-pressed="false">Gestão</button></div>
+        <label class="lbl" for="pnome">Nome</label><input class="fld" id="pnome" autocomplete="off" maxlength="60">
+        <label class="lbl" for="pemail">Email</label><input class="fld" id="pemail" type="email" inputmode="email" autocapitalize="off" spellcheck="false" autocomplete="off">
+        <label class="lbl" for="ppass">Palavra-passe</label><input class="fld" id="ppass" type="text" autocapitalize="off" spellcheck="false" autocomplete="new-password" placeholder="8 caracteres ou mais">
+        <button class="btn full" id="pbtn" type="submit">Criar conta</button>
+        <p class="msg" id="pmsg" role="alert" hidden></p><p class="ok-msg" id="pok" role="status" hidden></p>
+      </form>
+    </div>
+    <h3>Mudar palavra-passe</h3>
+    <form id="cform" novalidate>
+      <label class="sr" for="cpass">Nova palavra-passe</label><input class="fld" id="cpass" type="password" autocomplete="new-password" placeholder="Nova palavra-passe, 8 caracteres ou mais">
+      <button class="btn full alt2" id="cbtn" type="submit">Guardar palavra-passe</button>
+      <p class="msg" id="cmsg" role="alert" hidden></p><p class="ok-msg" id="cok" role="status" hidden></p>
+    </form>
+    <button class="btn full" id="sair" type="button" style="margin-top:22px;background:var(--fill);color:var(--bad)">Terminar sessão</button>
+  </div>
+</dialog>
+<style>.alt2{background:var(--fill)!important;color:var(--link)!important}</style>
+
+<dialog class="sheet" id="sdel" aria-labelledby="sdt">
+  <div class="sh">
+    <div class="grab" aria-hidden="true"></div>
+    <h2 id="sdt" style="font-size:21px;margin:4px 4px 6px">Apagar este registo?</h2>
+    <p id="sdtx" style="margin:0 4px 18px;color:var(--ink2);font-weight:300"></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn alt2" type="button" data-close>Manter</button><button class="btn" id="sdok" type="button" style="background:#a8321f;color:#fff">Apagar registo</button></div>
+  </div>
+</dialog>
+
+<div class="toast glass" id="toast" role="status" aria-live="polite"><span id="tmsg"></span></div>
+
+<script src="supabase.js"></script>
+<script>
+{
+const SB_URL="https://bspubujfhkvdtimamvpy.supabase.co", SB_KEY="sb_publishable_eNgLoUd0XoJ7o92nj11uqQ_ks0WAg10";
+const LAV=[0,30,55,80,105,130,160], BASE=100;
+const ZON=[["cozinha","Cozinha",30],["sala","Sala de estar e jantar",25],["wc","Casa de banho grande",30],["cave","Cave",30]];
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const DIAS=["dom","seg","ter","qua","qui","sex","sáb"];
+const FOOT="Cada registo guarda quem o fez. Cada pagamento guarda quem pagou.";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>(Math.round(n*100)/100).toLocaleString("pt-PT")+" €";
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const mLabel=m=>{const [y,mm]=m.split("-");const s=MESES[+mm-1]||"";return s.charAt(0).toUpperCase()+s.slice(1)+" "+y};
+const dLabel=d=>{const [y,m,dd]=String(d||"").split("-");return m?(+dd)+" de "+MESES[+m-1]:""};
+const shift=(m,k)=>{let [y,mm]=m.split("-").map(Number);mm+=k;while(mm<1){mm+=12;y--}while(mm>12){mm-=12;y++}return y+"-"+pad(mm)};
+const sum=rs=>rs.reduce((a,r)=>a+(+r.valor||0),0);
+const mesDe=r=>String(r.data).slice(0,7);
+
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"limpezas-azoia"}});
+let me=null,isAdm=false,regs=[],pags={},membros=[],chan=null;
+let cur=today().slice(0,7),tipo="saida",suites=1,psuites=0,zon={},confirming=false,tt=null,delId=null,novoPapel="limpeza";
+
+function toast(t){$("tmsg").textContent=t;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),2600)}
+function msg(id,t){const m=$(id);m.textContent=t||"";m.hidden=!t}
+const nomeDe=id=>{const m=membros.find(x=>x.user_id===id);return m?m.nome:""};
+
+function calc(){
+  if(tipo==="saida")return {v:BASE+LAV[suites],d:(suites===1?"1 suíte":suites+" suítes")+", casa "+BASE+" € e lavandaria "+LAV[suites]+" €"};
+  const k=zon.cozinha,s=zon.sala,w=zon.wc;let v=0,p=[];
+  if(k&&s&&w){v+=75;p.push("Cozinha, sala e casa de banho")}
+  else if(k&&s){v+=50;p.push("Cozinha e sala")}
+  else if(k&&w){v+=55;p.push("Cozinha e casa de banho")}
+  else for(const [id,n,pr] of ZON.slice(0,3))if(zon[id]){v+=pr;p.push(n)}
+  if(zon.cave){v+=30;p.push("Cave")}
+  if(psuites){v+=25*psuites;p.push(psuites===1?"1 suíte":psuites+" suítes")}
+  return {v,d:p.join(" + ")};
+}
+function drawParcial(){
+  $("gparcial").innerHTML=ZON.map(([id,n,p])=>`<div class="row"><label for="z_${id}">${n}<small>${p} €</small></label><span class="tg"><input type="checkbox" id="z_${id}" data-z="${id}" ${zon[id]?"checked":""}><span></span></span></div>`).join("")+
+  `<div class="row"><div class="lb">Suítes<small>Quarto e WC, sem troca de roupa, 25 € cada</small></div><div class="step"><button type="button" id="pm" aria-label="Menos uma suíte">−</button><output id="pv">${psuites}</output><button type="button" id="pp" aria-label="Mais uma suíte">+</button></div></div>`;
+}
+function drawForm(){
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===tipo));
+  $("gsaida").hidden=tipo!=="saida";$("gparcial").hidden=tipo!=="parcial";
+  $("sv").textContent=suites;$("sm").disabled=suites<=1;$("sp").disabled=suites>=6;
+  if($("pv")){$("pv").textContent=psuites;$("pm").disabled=psuites<=0;$("pp").disabled=psuites>=6}
+  const c=calc();$("fval").textContent=eur(c.v);$("fdesc").textContent=c.v?c.d:"Escolha as zonas limpas";
+  $("fsave").disabled=!c.v;
+}
+function drawMonth(){
+  $("mlabel").textContent=mLabel(cur);
+  $("next").disabled=cur>=today().slice(0,7);
+  const rs=regs.filter(r=>mesDe(r)===cur).sort((a,b)=>b.data.localeCompare(a.data)||String(b.criado).localeCompare(String(a.criado)));
+  const tot=sum(rs),p=pags[cur];
+  $("mtotal").textContent=eur(tot);
+  $("mcount").textContent=rs.length?(rs.length===1?"1 limpeza registada":rs.length+" limpezas registadas"):"Sem limpezas registadas";
+  let st="";
+  if(p){const dif=tot-(+p.valor||0);
+    st=dif>0.001?`<span class="pill due"><i></i>${esc(p.pago_por_nome||"Alguém")} pagou ${eur(p.valor)} · faltam ${eur(dif)}</span>`
+      :`<span class="pill ok"><i></i>Pago por ${esc(p.pago_por_nome||"—")} a ${esc(dLabel(p.pago_em))}</span>`}
+  else if(rs.length)st=`<span class="pill due"><i></i>Por pagar</span>`;
+  $("mstatus").innerHTML=st;
+  let a="";
+  if(isAdm&&rs.length&&!confirming){
+    if(!p||tot-(+p.valor||0)>0.001)a=`<button class="btn light" id="bpay" type="button">${p?"Pagar o que falta":"Marcar como pago"}</button>`;
+    if(p)a+=`<button class="btn ghost" id="bunpay" type="button">Anular pagamento</button>`;
+  }
+  $("madm").innerHTML=a;
+  $("mconfirm").innerHTML=confirming?`<div class="confirm"><p>Marcar ${esc(mLabel(cur).toLowerCase())} como pago, no valor de ${eur(tot)}? Fica registado que foi pago por ${esc(me?.nome||"si")}.</p><div class="adm"><button class="btn alt" id="cno" type="button">Cancelar</button><button class="btn" id="cyes" type="button">Marcar como pago</button></div></div>`:"";
+  const L=$("list");
+  if(!rs.length){L.innerHTML=`<div class="empty"><b>Ainda nada em ${esc(MESES[+cur.slice(5)-1])}</b>Cada limpeza registada aparece aqui e soma ao total do mês.</div>`;return}
+  L.innerHTML=rs.map(r=>{const d=new Date(r.data+"T12:00");const can=isAdm||(r.autor===me?.user_id&&!p);
+    return `<div class="it"><div class="day"><b>${d.getDate()}</b><span>${DIAS[d.getDay()]}</span></div><div class="tx"><b>${r.tipo==="saida"?"Saída de hóspedes":"Limpeza parcial"}</b><small>${esc(r.descricao)}${r.nota?" — "+esc(r.nota):""}</small><small class="by">Registado por <span style="white-space:nowrap">${esc(r.autor_nome||nomeDe(r.autor)||"—")}</span></small></div><span class="val">${eur(+r.valor||0)}</span>${can?`<button class="del" data-del="${esc(r.id)}" aria-label="Apagar registo do dia ${d.getDate()}"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`:""}</div>`}).join("");
+}
+function drawHist(){
+  const ms=[...new Set(regs.map(mesDe))].sort().reverse();
+  if(!ms.length){$("hist").innerHTML=`<div class="empty">Ainda sem meses registados.</div>`;return}
+  $("hist").innerHTML=ms.map(m=>{const t=sum(regs.filter(r=>mesDe(r)===m)),p=pags[m],ok=p&&t-(+p.valor||0)<=0.001;
+    return `<button class="hm" type="button" data-m="${esc(m)}"><span class="n">${esc(mLabel(m))}${p?`<small>Pago por ${esc(p.pago_por_nome||"—")} a ${esc(dLabel(p.pago_em))}</small>`:""}</span><span class="s ${ok?"ok":"due"}">${ok?"Pago":"Por pagar"}</span><span class="v">${eur(t)}</span></button>`}).join("");
+}
+function drawPessoas(){
+  $("pessoas").hidden=!isAdm;if(!isAdm)return;
+  $("plist").innerHTML=membros.map(m=>`<div class="mrow"><div class="n">${esc(m.nome)}<small>${m.papel==="dona"?"Gestão":"Limpeza"}${m.ativo?"":", sem acesso"}</small></div>${m.user_id===me.user_id?"":`<div class="acts"><button class="lk" type="button" data-pw="${esc(m.user_id)}">Nova palavra-passe</button><button class="lk ${m.ativo?"bad":""}" type="button" data-at="${esc(m.user_id)}" data-v="${m.ativo?0:1}">${m.ativo?"Tirar acesso":"Dar acesso"}</button></div>`}</div>`).join("");
+}
+function draw(){drawForm();drawMonth();drawHist()}
+
+$("ptab").innerHTML=`<h3>Saída de hóspedes (check-out e check-in)</h3><table>${LAV.slice(1).map((l,i)=>`<tr><td>${i+1} ${i?"suítes":"suíte"}: casa ${BASE} € e lavandaria ${l} €</td><td>${BASE+l} €</td></tr>`).join("")}</table>
+<h3>Limpezas parciais, sem lavandaria</h3><table>${ZON.map(z=>`<tr><td>${z[1]}</td><td>${z[2]} €</td></tr>`).join("")}<tr><td>1 suíte (quarto e WC, sem troca de roupa)</td><td>25 €</td></tr></table>
+<h3>Combinações</h3><table><tr><td>Cozinha e sala</td><td>50 €</td></tr><tr><td>Cozinha e casa de banho grande</td><td>55 €</td></tr><tr><td>Cozinha, sala e casa de banho grande</td><td>75 €</td></tr><tr><td>2 suítes, sem lavandaria</td><td>50 €</td></tr></table>`;
+
+/* dados */
+async function load(){
+  const [r,p,m]=await Promise.all([
+    sb.from("registos").select("*").order("data",{ascending:false}).limit(2000),
+    sb.from("pagamentos").select("*"),
+    sb.from("membros").select("user_id,nome,papel,ativo").order("criado")]);
+  if(r.error||p.error||m.error){$("foot").textContent="Não foi possível carregar os registos. Verifique a ligação à internet.";return false}
+  regs=r.data||[];pags={};(p.data||[]).forEach(x=>pags[x.mes]=x);membros=m.data||[];
+  $("foot").textContent=FOOT;draw();drawPessoas();return true;
+}
+function subscribe(){
+  if(chan)return;
+  chan=sb.channel("limpezas").on("postgres_changes",{event:"*",schema:"public",table:"registos"},()=>load())
+    .on("postgres_changes",{event:"*",schema:"public",table:"pagamentos"},()=>load()).subscribe();
+}
+async function start(session){
+  $("splash").hidden=true;
+  if(!session){$("app").hidden=true;$("me").hidden=true;$("login").hidden=false;return}
+  sb.realtime.setAuth(session.access_token);
+  const {data:m}=await sb.from("membros").select("user_id,nome,papel,ativo").eq("user_id",session.user.id).maybeSingle();
+  if(!m||!m.ativo){await sb.auth.signOut();$("login").hidden=false;$("app").hidden=true;msg("lmsg","Esta conta não tem acesso. Fale com a Joana.");return}
+  me={...m,email:session.user.email};isAdm=m.papel==="dona";
+  $("meName").textContent=m.nome.split(" ")[0];$("meAv").textContent=m.nome.trim().charAt(0).toUpperCase();$("me").hidden=false;
+  $("cNome").textContent=m.nome;$("cEmail").textContent=me.email;
+  $("login").hidden=true;$("app").hidden=false;
+  $("fdata").value=today();$("fdata").max=today();
+  draw();await load();subscribe();
+}
+
+/* login */
+$("lform").addEventListener("submit",async e=>{
+  e.preventDefault();msg("lmsg","");
+  const email=$("lemail").value.trim(),password=$("lpass").value;
+  if(!email||!password){msg("lmsg","Escreva o email e a palavra-passe.");return}
+  $("lbtn").disabled=true;$("lbtn").textContent="A entrar…";
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
+  $("lbtn").disabled=false;$("lbtn").textContent="Entrar";
+  if(error){msg("lmsg",/invalid/i.test(error.message)?"Email ou palavra-passe errados. Confirme e tente de novo.":"Não foi possível entrar. Verifique a ligação à internet.");return}
+  $("lpass").value="";start(data.session);
+});
+
+/* formulário */
+drawParcial();
+document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(b){tipo=b.dataset.t;drawForm()}});
+$("sm").onclick=()=>{suites=Math.max(1,suites-1);drawForm()};
+$("sp").onclick=()=>{suites=Math.min(6,suites+1);drawForm()};
+$("gparcial").addEventListener("click",e=>{if(e.target.id==="pm"){psuites=Math.max(0,psuites-1);drawForm()}if(e.target.id==="pp"){psuites=Math.min(6,psuites+1);drawForm()}});
+$("gparcial").addEventListener("change",e=>{const z=e.target.dataset.z;if(z){zon[z]=e.target.checked;drawForm()}});
+$("prev").onclick=()=>{cur=shift(cur,-1);confirming=false;drawMonth()};
+$("next").onclick=()=>{cur=shift(cur,1);confirming=false;drawMonth()};
+$("hist").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b){cur=b.dataset.m;confirming=false;drawMonth();window.scrollTo({top:0,behavior:"smooth"})}});
+
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const data=$("fdata").value,c=calc();
+  if(!data){msg("fmsg","Escolha o dia da limpeza.");return}
+  if(data>today()){msg("fmsg","O dia não pode ser no futuro. Escolha hoje ou um dia anterior.");return}
+  if(!c.v){msg("fmsg","Escolha pelo menos uma zona limpa.");return}
+  msg("fmsg","");$("fsave").disabled=true;$("fsave").textContent="A registar…";
+  const row={data,tipo,suites:tipo==="saida"?suites:psuites,zonas:tipo==="parcial"?ZON.map(z=>z[0]).filter(z=>zon[z]):[],valor:c.v,nota:$("fnota").value.trim().slice(0,200)};
+  const {error}=await sb.from("registos").insert(row);
+  $("fsave").textContent="Registar limpeza";
+  if(error){msg("fmsg","Não foi possível registar. Verifique a ligação à internet e tente de novo.");drawForm();return}
+  $("fnota").value="";zon={};psuites=0;drawParcial();cur=data.slice(0,7);toast("Limpeza registada: "+eur(c.v));await load();
+});
+
+/* apagar com confirmação */
+$("list").addEventListener("click",e=>{
+  const b=e.target.closest("[data-del]");if(!b)return;
+  const r=regs.find(x=>x.id===b.dataset.del);if(!r)return;delId=r.id;
+  $("sdtx").textContent=`${dLabel(r.data)}: ${r.tipo==="saida"?"saída de hóspedes":"limpeza parcial"}, ${eur(+r.valor)}. Esta ação não se pode desfazer.`;
+  $("sdel").showModal();
+});
+$("sdok").onclick=async()=>{const id=delId;$("sdel").close();if(!id)return;
+  const {error}=await sb.from("registos").delete().eq("id",id);
+  if(error)toast("Não foi possível apagar");else{toast("Registo apagado");await load()}};
+
+/* pagamentos */
+$("madm").addEventListener("click",async e=>{
+  if(e.target.id==="bpay"){confirming=true;drawMonth()}
+  if(e.target.id==="bunpay"){const {error}=await sb.from("pagamentos").delete().eq("mes",cur);toast(error?"Não foi possível anular":"Pagamento anulado");await load()}
+});
+$("mconfirm").addEventListener("click",async e=>{
+  if(e.target.id==="cno"){confirming=false;drawMonth()}
+  if(e.target.id==="cyes"){const tot=sum(regs.filter(r=>mesDe(r)===cur));
+    const {error}=await sb.from("pagamentos").upsert({mes:cur,valor:tot,pago_em:today()});
+    confirming=false;toast(error?"Só a gestão pode marcar pagamentos":"Mês marcado como pago");await load()}
+});
+
+/* conta e pessoas */
+document.querySelectorAll("dialog").forEach(d=>{d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-close]"))d.close()})});
+$("me").onclick=()=>{msg("cmsg","");$("cok").hidden=true;msg("pmsg","");$("pok").hidden=true;drawPessoas();$("sconta").showModal()};
+$("sair").onclick=async()=>{$("sconta").close();if(chan){sb.removeChannel(chan);chan=null}await sb.auth.signOut();me=null;regs=[];start(null)};
+$("cform").addEventListener("submit",async e=>{
+  e.preventDefault();msg("cmsg","");$("cok").hidden=true;
+  const pw=$("cpass").value;if(pw.length<8){msg("cmsg","A palavra-passe precisa de 8 caracteres ou mais.");return}
+  const {error}=await sb.auth.updateUser({password:pw});
+  if(error){msg("cmsg","Não foi possível guardar. Escolha outra palavra-passe e tente de novo.");return}
+  $("cpass").value="";$("cok").textContent="Palavra-passe guardada.";$("cok").hidden=false;
+});
+async function gerir(body){
+  const {data,error}=await sb.functions.invoke("gerir-membros",{body});
+  if(error){let t="Não foi possível concluir.";try{const j=await error.context.json();if(j.erro)t=j.erro}catch(_){}throw new Error(t)}
+  return data;
+}
+document.querySelector(".seg2").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;novoPapel=b.dataset.p;document.querySelectorAll(".seg2 button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("pform").addEventListener("submit",async e=>{
+  e.preventDefault();msg("pmsg","");$("pok").hidden=true;
+  const nome=$("pnome").value.trim(),email=$("pemail").value.trim(),password=$("ppass").value;
+  if(!nome){msg("pmsg","Escreva o nome.");return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg("pmsg","O email não parece correto.");return}
+  if(password.length<8){msg("pmsg","A palavra-passe precisa de 8 caracteres ou mais.");return}
+  $("pbtn").disabled=true;$("pbtn").textContent="A criar…";
+  try{await gerir({acao:"criar",nome,email,password,papel:novoPapel});
+    $("pok").textContent=`Conta criada. Envie a ${nome.split(" ")[0]} o email ${email} e a palavra-passe.`;$("pok").hidden=false;
+    $("pnome").value="";$("pemail").value="";$("ppass").value="";await load();drawPessoas()}
+  catch(err){msg("pmsg",err.message)}
+  $("pbtn").disabled=false;$("pbtn").textContent="Criar conta";
+});
+$("plist").addEventListener("click",async e=>{
+  const at=e.target.closest("[data-at]"),pw=e.target.closest("[data-pw]");
+  try{
+    if(at){await gerir({acao:"ativo",user_id:at.dataset.at,ativo:at.dataset.v==="1"});await load();drawPessoas();toast("Acesso atualizado")}
+    if(pw){const A="abcdefghjkmnpqrstuvwxyz23456789",r=crypto.getRandomValues(new Uint8Array(8)),novo=[...r].map((x,k)=>(k===4?"-":"")+A[x%A.length]).join("");
+      await gerir({acao:"palavra-passe",user_id:pw.dataset.pw,password:novo});
+      $("pok").textContent=`Nova palavra-passe de ${nomeDe(pw.dataset.pw)}: ${novo}`;$("pok").hidden=false}
+  }catch(err){msg("pmsg",err.message)}
+});
+
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me)load()});
+sb.auth.onAuthStateChange((ev,s)=>{if(ev==="TOKEN_REFRESHED"&&s)sb.realtime.setAuth(s.access_token)});
+sb.auth.getSession().then(({data})=>start(data.session));
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
