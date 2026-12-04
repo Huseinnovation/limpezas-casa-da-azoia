@@ -417,7 +417,7 @@ function drawHist(){
   $("hist").innerHTML=anos.map(y=>{
     const mm=ms.filter(m=>m.startsWith(y));let tot=0,pago=0;
     const rows=mm.map(m=>{const t=sum(regs.filter(r=>mesDe(r)===m)),p=pags[m],pv=p?Math.min(+p.valor||0,t):0,ok=p&&t-(+p.valor||0)<=0.001;tot+=t;pago+=pv;
-      const info=p?(p.historico?"Pago antes da app":`Pago por ${esc((p.pago_por_nome||"—").split(" ")[0])} a ${esc(dLabel(p.pago_em))}`):"";
+      const info=p?(p.historico?"Pago antes da app":`Pago por ${esc((p.pago_por_nome||"—").split(" ")[0])} a ${esc(dLabel(p.pago_em))}`)+(p.referencia?`, ${esc(p.referencia)}`:""):"";
       return `<button class="hm" type="button" data-m="${esc(m)}"><span class="n">${esc(mLabel(m).split(" ")[0])}${info?`<small>${info}</small>`:""}</span><span class="s ${ok?"ok":"due"}">${ok?"Pago":"Por pagar"}</span><span class="v">${eur(t)}</span></button>`}).join("");
     const falta=tot-pago;
     return `<div class="hy"><div class="hyt"><b>${esc(y)}</b><span>Pago ${eur(pago)}${falta>0.001?`, por pagar ${eur(falta)}`:""}</span></div><span class="v">${eur(tot)}</span></div>`+rows}).join("");
