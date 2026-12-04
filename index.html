@@ -510,7 +510,7 @@ function drawProx(){
   const rel=d=>{const n=Math.round((Date.parse(d)-Date.parse(hoje))/864e5);return n===0?"Hoje":n===1?"Amanhã":n<0?(n===-1?"Ontem":`Há ${-n} dias`):`Daqui a ${n} dias`};
   $("proxList").innerHTML=lista.map(x=>{const d=new Date(x.checkout+"T12:00"),passou=x.checkout<=hoje,f=falta.includes(x);
     const ci=new Date(x.checkin+"T12:00");
-    return `<div class="px ${f?"falta":""}"><div class="day"><b>${d.getDate()}</b><span>${esc(MESES[d.getMonth()].slice(0,3))}</span></div><div class="tx"><b>Saída de ${esc(x.hospede.split(" ")[0])}</b><small>${x.noites} ${x.noites===1?"noite":"noites"}, entrou a ${ci.getDate()} de ${esc(MESES[ci.getMonth()])}</small><span class="quando">${f?"Falta registar":rel(x.checkout)}</span></div>${passou?`<button class="reg" type="button" data-co="${esc(x.checkout)}">Registar</button>`:""}</div>`}).join("");
+    return `<div class="px ${f?"falta":""}"><div class="day"><b>${d.getDate()}</b><span>${esc(MESES[d.getMonth()].slice(0,3))}</span></div><div class="tx"><b>Saída de ${esc(x.hospede.split(" ")[0])}</b><small>${x.noites} ${x.noites===1?"noite":"noites"}, entrou a ${ci.getDate()} de ${esc(MESES[ci.getMonth()])}</small><small>Limpeza prevista entre ${eur(BASE)} e ${eur(BASE+LAV[6])}</small><span class="quando">${f?"Falta registar":rel(x.checkout)}</span></div>${passou?`<button class="reg" type="button" data-co="${esc(x.checkout)}">Registar</button>`:""}</div>`}).join("");
 }
 function draw(){drawForm();drawMonth();drawHist();drawAno();drawProx()}
 
