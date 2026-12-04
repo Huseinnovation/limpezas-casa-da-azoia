@@ -183,6 +183,27 @@ textarea{width:100%;border:0;background:transparent;resize:none;font-size:16px;p
   <button class="btn" id="pushOn" type="button">Ativar</button>
   <button class="x" id="pushX" type="button" aria-label="Agora não"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </div>
+<style>
+.prox{padding:4px 0}
+.px{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.px:first-child{border-top:0}
+.px .day{background:light-dark(rgba(59,121,211,.10),rgba(127,176,240,.14))}
+.px.falta .day{background:light-dark(rgba(188,95,77,.12),rgba(240,160,143,.14))}
+.px .tx{flex:1}
+.px .tx b{font-weight:400;display:block;font-size:16px}
+.px .tx small{display:block;color:var(--ink2);font-size:13px;font-weight:300;text-wrap:balance}
+.px .quando{display:block;margin-top:2px;font-size:13px;color:var(--link);white-space:nowrap}
+.px.falta .quando{color:var(--due)}
+.px .reg{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--pri);color:var(--priInk);font-size:14px;flex:none}
+.px .ok{font-size:13px;color:var(--ok);white-space:nowrap}
+.sub2{margin:-6px 6px 12px;color:var(--ink3);font-size:13px;font-weight:300}
+</style>
+<section class="sec" aria-labelledby="ptitle" id="proxSec" hidden>
+  <h2 id="ptitle">Próximas saídas</h2>
+  <p class="sub2">Reservas do Ynnov, atualizadas de hora a hora.</p>
+  <div class="glass prox" id="proxList"></div>
+</section>
+
 <section class="sec" aria-labelledby="ftitle">
   <h2 id="ftitle">Registar limpeza</h2>
   <form class="glass form" id="form" novalidate>
@@ -380,11 +401,12 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+
 const mLabel=m=>{const [y,mm]=m.split("-");const s=MESES[+mm-1]||"";return s.charAt(0).toUpperCase()+s.slice(1)+" "+y};
 const dLabel=d=>{const [y,m,dd]=String(d||"").split("-");return m?(+dd)+" de "+MESES[+m-1]:""};
 const shift=(m,k)=>{let [y,mm]=m.split("-").map(Number);mm+=k;while(mm<1){mm+=12;y--}while(mm>12){mm-=12;y++}return y+"-"+pad(mm)};
+const addDias=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())};
 const sum=rs=>rs.reduce((a,r)=>a+(+r.valor||0),0);
 const mesDe=r=>String(r.data).slice(0,7);
 
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"limpezas-azoia"}});
-let lastFoto="",bgFlip=true,me=null,isAdm=false,regs=[],pags={},membros=[],chan=null;
+let reservas=[],lastFoto="",bgFlip=true,me=null,isAdm=false,regs=[],pags={},membros=[],chan=null;
 let cur=today().slice(0,7),tipo="saida",suites=1,psuites=0,zon={},confirming=false,tt=null,delId=null,modo="entrar";
 
 function toast(t){$("tmsg").textContent=t;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),2600)}
@@ -478,7 +500,19 @@ function drawAno(){
   $("aMed").textContent=eur(comReg?Math.round(reg/comReg):0);
   $("aBars").innerHTML=tots.map((x,i)=>`<button class="bar ${x.t?(x.ok?"pago":"due"):""} ${x.m===cur?"cur":""}" type="button" role="listitem" data-m="${x.m}" aria-label="${esc(MESES[i])}: ${eur(x.t)}${x.t?(x.ok?", pago":", por pagar"):""}"><i style="height:${x.t?Math.max(6,Math.round(x.t/max*92)):4}px"></i><small>${MESES[i].charAt(0).toUpperCase()+MESES[i].slice(1,3)}</small></button>`).join("");
 }
-function draw(){drawForm();drawMonth();drawHist();drawAno()}
+function drawProx(){
+  const hoje=today(),limite=addDias(hoje,-45);
+  const feita=c=>regs.some(r=>(r.tipo==="saida"||r.tipo==="historico"&&mesDe(r)===c.slice(0,7))&&Math.abs((Date.parse(r.data)-Date.parse(c))/864e5)<=1);
+  const falta=reservas.filter(x=>x.checkout<=hoje&&x.checkout>=limite&&x.checkout>="2026-12-01"&&!feita(x.checkout));
+  const futuras=reservas.filter(x=>x.checkout>hoje||(x.checkout===hoje&&!feita(x.checkout))).filter(x=>!falta.includes(x)).slice(0,4);
+  const lista=[...falta,...futuras];
+  $("proxSec").hidden=!lista.length;if(!lista.length)return;
+  const rel=d=>{const n=Math.round((Date.parse(d)-Date.parse(hoje))/864e5);return n===0?"Hoje":n===1?"Amanhã":n<0?(n===-1?"Ontem":`Há ${-n} dias`):`Daqui a ${n} dias`};
+  $("proxList").innerHTML=lista.map(x=>{const d=new Date(x.checkout+"T12:00"),passou=x.checkout<=hoje,f=falta.includes(x);
+    const ci=new Date(x.checkin+"T12:00");
+    return `<div class="px ${f?"falta":""}"><div class="day"><b>${d.getDate()}</b><span>${esc(MESES[d.getMonth()].slice(0,3))}</span></div><div class="tx"><b>Saída de ${esc(x.hospede.split(" ")[0])}</b><small>${x.noites} ${x.noites===1?"noite":"noites"}, entrou a ${ci.getDate()} de ${esc(MESES[ci.getMonth()])}</small><span class="quando">${f?"Falta registar":rel(x.checkout)}</span></div>${passou?`<button class="reg" type="button" data-co="${esc(x.checkout)}">Registar</button>`:""}</div>`}).join("");
+}
+function draw(){drawForm();drawMonth();drawHist();drawAno();drawProx()}
 
 $("ptab").innerHTML=`<h3>Saída de hóspedes (check-out e check-in)</h3><table><tr><td>Só limpeza geral da casa, sem lavandaria</td><td>${BASE} €</td></tr>${LAV.slice(1).map((l,i)=>`<tr><td>${i+1} ${i?"suítes":"suíte"}: casa ${BASE} € e lavandaria ${l} €</td><td>${BASE+l} €</td></tr>`).join("")}</table>
 <h3>Lavandaria à parte (lavandaria e fazer camas)</h3><table>${LAV.slice(1).map((l,i)=>`<tr><td>${i+1} ${i?"suítes":"suíte"}</td><td>${l} €</td></tr>`).join("")}</table>
@@ -487,10 +521,12 @@ $("ptab").innerHTML=`<h3>Saída de hóspedes (check-out e check-in)</h3><table><
 
 /* dados */
 async function load(){
-  const [r,p,m]=await Promise.all([
+  const [r,p,m,rv]=await Promise.all([
     sb.from("registos").select("*").order("data",{ascending:false}).limit(2000),
     sb.from("pagamentos").select("*"),
-    sb.from("membros").select("user_id,nome,papel,ativo,pendente,criado").order("criado")]);
+    sb.from("membros").select("user_id,nome,papel,ativo,pendente,criado").order("criado"),
+    sb.from("reservas").select("uid,checkin,checkout,hospede,noites").gte("checkout",addDias(today(),-45)).order("checkout")]);
+  reservas=rv.data||[];
   if(r.error||p.error||m.error){$("foot").textContent="Não foi possível carregar os registos. Verifique a ligação à internet.";return false}
   regs=r.data||[];pags={};(p.data||[]).forEach(x=>pags[x.mes]=x);membros=m.data||[];
   $("foot").textContent=FOOT;draw();drawPessoas();return true;
@@ -499,7 +535,8 @@ function subscribe(){
   if(chan)return;
   chan=sb.channel("limpezas").on("postgres_changes",{event:"*",schema:"public",table:"registos"},()=>load())
     .on("postgres_changes",{event:"*",schema:"public",table:"pagamentos"},()=>load())
-    .on("postgres_changes",{event:"*",schema:"public",table:"membros"},()=>load()).subscribe();
+    .on("postgres_changes",{event:"*",schema:"public",table:"membros"},()=>load())
+    .on("postgres_changes",{event:"*",schema:"public",table:"reservas"},()=>load()).subscribe();
   if(isAdm)setTimeout(()=>{if(membros.some(m=>m.pendente))toast("Tem pedidos de acesso à espera")},800);
 }
 async function start(session){
@@ -572,6 +609,10 @@ $("form").addEventListener("submit",async e=>{
   if(error){msg("fmsg","Não foi possível registar. Verifique a ligação à internet e tente de novo.");drawForm();return}
   $("fnota").value="";zon={};psuites=0;drawParcial();cur=data.slice(0,7);toast("Limpeza registada: "+eur(c.v));await load();
 });
+
+$("proxList").addEventListener("click",e=>{const b=e.target.closest("[data-co]");if(!b)return;
+  tipo="saida";$("fdata").value=b.dataset.co;drawForm();
+  document.getElementById("ftitle").scrollIntoView({behavior:"smooth",block:"start"});toast("Escolha as suítes usadas e registe")});
 
 /* apagar com confirmação */
 $("list").addEventListener("click",e=>{

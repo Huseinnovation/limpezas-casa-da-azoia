@@ -115,5 +115,60 @@ Deno.serve(async (req) => {
     return json({ ok: true, enviados: n });
   }
 
+  if (acao === "sync") {
+    const { data: url } = await db.rpc("config_ical");
+    if (!url) return json({ erro: "Sem link iCal" }, 400);
+    const r = await fetch(String(url));
+    if (!r.ok) return json({ erro: "iCal " + r.status }, 502);
+    const txt = (await r.text()).replace(/\r?\n[ \t]/g, "");
+    const evs = txt.split("BEGIN:VEVENT").slice(1).map((b) => b.split("END:VEVENT")[0]);
+    const campo = (b: string, k: string) => { const m = b.match(new RegExp("^" + k + "[^:\\n]*:(.*)$", "m")); return m ? m[1].trim() : ""; };
+    const dia = (v: string) => v.slice(0, 4) + "-" + v.slice(4, 6) + "-" + v.slice(6, 8);
+    const hoje = hojeLisboa();
+    const novas: { uid: string; checkin: string; checkout: string; hospede: string; noites: number; ref: string }[] = [];
+    for (const b of evs) {
+      const sum = campo(b, "SUMMARY");
+      if (!sum || /blocked/i.test(sum)) continue;
+      const m = sum.match(/^(.*?)\s*\((\w+)\)\s*$/);
+      const ci = dia(campo(b, "DTSTART")), co = dia(campo(b, "DTEND"));
+      const n = Math.round((Date.parse(co) - Date.parse(ci)) / 86400000);
+      novas.push({ uid: campo(b, "UID"), checkin: ci, checkout: co, hospede: (m ? m[1] : sum).trim().slice(0, 60), noites: n, ref: m ? m[2] : "" });
+    }
+    const { data: antes } = await db.from("reservas").select("uid");
+    const tinha = new Set((antes || []).map((x) => x.uid));
+    const primeira = tinha.size === 0;
+    if (novas.length) await db.from("reservas").upsert(novas.map((x) => ({ ...x, atualizado: new Date().toISOString() })), { onConflict: "uid" });
+    // reservas futuras que desapareceram (canceladas) saem da lista
+    const vivos = new Set(novas.map((x) => x.uid));
+    const fora = (antes || []).map((x) => x.uid).filter((u) => !vivos.has(u));
+    if (fora.length) await db.from("reservas").delete().in("uid", fora).gte("checkout", hoje);
+    let enviados = 0;
+    if (!primeira) {
+      for (const x of novas.filter((x) => !tinha.has(x.uid) && x.checkout >= hoje)) {
+        const fmt = (d: string) => +d.slice(8, 10) + " de " + nomeMes(d);
+        const msg = { title: "Nova reserva na Casa da Azóia", body: `${x.hospede}: entra a ${fmt(x.checkin)} e sai a ${fmt(x.checkout)}. Limpeza de saída a ${fmt(x.checkout)}.`, tag: "res-" + x.uid };
+        enviados += await enviar("dona", msg);
+        enviados += await enviar("limpeza", msg);
+      }
+    }
+    return json({ ok: true, reservas: novas.length, removidas: fora.length, enviados });
+  }
+
+  if (acao === "vespera") {
+    const hoje = hojeLisboa();
+    const am = new Date(hoje + "T12:00:00Z"); am.setUTCDate(am.getUTCDate() + 1);
+    const amanha = am.toISOString().slice(0, 10);
+    const { data: rs } = await db.from("reservas").select("*").eq("checkout", amanha);
+    let n = 0;
+    for (const x of rs || []) {
+      n += await enviar("limpeza", {
+        title: "Amanhã há saída de hóspedes",
+        body: `${x.hospede} sai amanhã, ${+amanha.slice(8, 10)} de ${nomeMes(amanha)}. Depois da limpeza, registe-a na app.`,
+        tag: "vesp-" + x.uid,
+      });
+    }
+    return json({ ok: true, enviados: n });
+  }
+
   return json({ erro: "Ação desconhecida" }, 400);
 });
