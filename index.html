@@ -354,6 +354,7 @@ const nomeDe=id=>{const m=membros.find(x=>x.user_id===id);return m?m.nome:""};
 
 function calc(){
   if(tipo==="lavandaria")return {v:LAV[suites],d:"Lavandaria e camas, "+(suites===1?"1 suíte":suites+" suítes")};
+  if(tipo==="saida"&&suites===0)return {v:BASE,d:"Limpeza geral da casa, sem lavandaria"};
   if(tipo==="saida")return {v:BASE+LAV[suites],d:(suites===1?"1 suíte":suites+" suítes")+", casa "+BASE+" € e lavandaria "+LAV[suites]+" €"};
   const k=zon.cozinha,s=zon.sala,w=zon.wc;let v=0,p=[];
   if(k&&s&&w){v+=75;p.push("Cozinha, sala e casa de banho")}
@@ -370,8 +371,8 @@ function drawParcial(){
 }
 function drawForm(){
   document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===tipo));
-  $("gsaida").hidden=tipo==="parcial";$("gsub").textContent=tipo==="saida"?"Casa toda, lavandaria e camas":"Só lavandaria e fazer camas";$("gparcial").hidden=tipo!=="parcial";
-  $("sv").textContent=suites;$("sm").disabled=suites<=1;$("sp").disabled=suites>=6;
+  $("gsaida").hidden=tipo==="parcial";if(tipo==="lavandaria"&&suites<1)suites=1;$("gsub").textContent=tipo==="saida"?(suites===0?"Só a limpeza geral da casa, sem lavandaria":"Casa toda, lavandaria e camas"):"Só lavandaria e fazer camas";$("gparcial").hidden=tipo!=="parcial";
+  $("sv").textContent=suites;$("sm").disabled=suites<=(tipo==="saida"?0:1);$("sp").disabled=suites>=6;
   if($("pv")){$("pv").textContent=psuites;$("pm").disabled=psuites<=0;$("pp").disabled=psuites>=6}
   const c=calc();$("fval").textContent=eur(c.v);$("fdesc").textContent=c.v?c.d:"Escolha as zonas limpas";
   $("fsave").disabled=!c.v;
@@ -421,7 +422,7 @@ function drawPessoas(){
 }
 function draw(){drawForm();drawMonth();drawHist()}
 
-$("ptab").innerHTML=`<h3>Saída de hóspedes (check-out e check-in)</h3><table>${LAV.slice(1).map((l,i)=>`<tr><td>${i+1} ${i?"suítes":"suíte"}: casa ${BASE} € e lavandaria ${l} €</td><td>${BASE+l} €</td></tr>`).join("")}</table>
+$("ptab").innerHTML=`<h3>Saída de hóspedes (check-out e check-in)</h3><table><tr><td>Só limpeza geral da casa, sem lavandaria</td><td>${BASE} €</td></tr>${LAV.slice(1).map((l,i)=>`<tr><td>${i+1} ${i?"suítes":"suíte"}: casa ${BASE} € e lavandaria ${l} €</td><td>${BASE+l} €</td></tr>`).join("")}</table>
 <h3>Lavandaria à parte (lavandaria e fazer camas)</h3><table>${LAV.slice(1).map((l,i)=>`<tr><td>${i+1} ${i?"suítes":"suíte"}</td><td>${l} €</td></tr>`).join("")}</table>
 <h3>Limpezas parciais, sem lavandaria</h3><table>${ZON.map(z=>`<tr><td>${z[1]}</td><td>${z[2]} €</td></tr>`).join("")}<tr><td>1 suíte (quarto e WC, sem troca de roupa)</td><td>25 €</td></tr></table>
 <h3>Combinações</h3><table><tr><td>Cozinha e sala</td><td>50 €</td></tr><tr><td>Cozinha e casa de banho grande</td><td>55 €</td></tr><tr><td>Cozinha, sala e casa de banho grande</td><td>75 €</td></tr><tr><td>2 suítes, sem lavandaria</td><td>50 €</td></tr></table>`;
@@ -490,7 +491,7 @@ $("esair").onclick=async()=>{await sb.auth.signOut();start(null)};
 /* formulário */
 drawParcial();
 document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(b){tipo=b.dataset.t;drawForm()}});
-$("sm").onclick=()=>{suites=Math.max(1,suites-1);drawForm()};
+$("sm").onclick=()=>{suites=Math.max(tipo==="saida"?0:1,suites-1);drawForm()};
 $("sp").onclick=()=>{suites=Math.min(6,suites+1);drawForm()};
 $("gparcial").addEventListener("click",e=>{if(e.target.id==="pm"){psuites=Math.max(0,psuites-1);drawForm()}if(e.target.id==="pp"){psuites=Math.min(6,psuites+1);drawForm()}});
 $("gparcial").addEventListener("change",e=>{const z=e.target.dataset.z;if(z){zon[z]=e.target.checked;drawForm()}});
