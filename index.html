@@ -143,8 +143,8 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sec{margin-top:30px}
 .sec>h2{font-size:21px;letter-spacing:-.01em;margin:0 2px 12px}
 .form{padding:16px}
-.seg{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:var(--fill);gap:3px}
-.seg button{min-height:44px;border:0;border-radius:999px;background:transparent;font-size:15px;color:var(--ink2);padding:4px 8px;line-height:1.2}
+.seg{display:grid;grid-template-columns:1.25fr 1.1fr .95fr;padding:3px;border-radius:999px;background:var(--fill);gap:3px}
+.seg button{min-height:48px;border:0;border-radius:999px;background:transparent;font-size:14px;text-wrap:balance;color:var(--ink2);padding:4px 8px;line-height:1.2}
 .seg button[aria-pressed=true]{background:light-dark(#fff,#3a4441);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .grp{margin-top:14px;border-radius:22px;background:light-dark(rgba(255,255,255,.72),rgba(255,255,255,.04));border:1px solid var(--line);overflow:hidden}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:6px 16px;border-top:1px solid var(--line)}
@@ -177,12 +177,13 @@ textarea{width:100%;border:0;background:transparent;resize:none;font-size:16px;p
     <div class="seg" role="group" aria-label="Tipo de limpeza">
       <button type="button" data-t="saida" aria-pressed="true">Saída de hóspedes</button>
       <button type="button" data-t="parcial" aria-pressed="false">Limpeza parcial</button>
+      <button type="button" data-t="lavandaria" aria-pressed="false">Lavandaria</button>
     </div>
     <div class="grp">
       <div class="row"><label for="fdata">Dia</label><input type="date" id="fdata" required></div>
     </div>
     <div class="grp" id="gsaida">
-      <div class="row"><div class="lb">Suítes usadas<small>Casa toda, lavandaria e camas</small></div>
+      <div class="row"><div class="lb">Suítes usadas<small id="gsub">Casa toda, lavandaria e camas</small></div>
         <div class="step"><button type="button" id="sm" aria-label="Menos uma suíte">−</button><output id="sv" aria-live="polite">1</output><button type="button" id="sp" aria-label="Mais uma suíte">+</button></div></div>
     </div>
     <div class="grp" id="gparcial" hidden></div>
@@ -315,6 +316,7 @@ const SB_URL="https://bspubujfhkvdtimamvpy.supabase.co", SB_KEY="sb_publishable_
 const LAV=[0,30,55,80,105,130,160], BASE=100;
 const ZON=[["cozinha","Cozinha",30],["sala","Sala de estar e jantar",25],["wc","Casa de banho grande",30],["cave","Cave",30]];
 const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const TIT={saida:"Saída de hóspedes",parcial:"Limpeza parcial",lavandaria:"Lavandaria"};
 const DIAS=["dom","seg","ter","qua","qui","sex","sáb"];
 const FOOT="Cada registo guarda quem o fez. Cada pagamento guarda quem pagou.";
 const $=id=>document.getElementById(id);
@@ -337,6 +339,7 @@ function msg(id,t){const m=$(id);m.textContent=t||"";m.hidden=!t}
 const nomeDe=id=>{const m=membros.find(x=>x.user_id===id);return m?m.nome:""};
 
 function calc(){
+  if(tipo==="lavandaria")return {v:LAV[suites],d:"Lavandaria e camas, "+(suites===1?"1 suíte":suites+" suítes")};
   if(tipo==="saida")return {v:BASE+LAV[suites],d:(suites===1?"1 suíte":suites+" suítes")+", casa "+BASE+" € e lavandaria "+LAV[suites]+" €"};
   const k=zon.cozinha,s=zon.sala,w=zon.wc;let v=0,p=[];
   if(k&&s&&w){v+=75;p.push("Cozinha, sala e casa de banho")}
@@ -353,7 +356,7 @@ function drawParcial(){
 }
 function drawForm(){
   document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===tipo));
-  $("gsaida").hidden=tipo!=="saida";$("gparcial").hidden=tipo!=="parcial";
+  $("gsaida").hidden=tipo==="parcial";$("gsub").textContent=tipo==="saida"?"Casa toda, lavandaria e camas":"Só lavandaria e fazer camas";$("gparcial").hidden=tipo!=="parcial";
   $("sv").textContent=suites;$("sm").disabled=suites<=1;$("sp").disabled=suites>=6;
   if($("pv")){$("pv").textContent=psuites;$("pm").disabled=psuites<=0;$("pp").disabled=psuites>=6}
   const c=calc();$("fval").textContent=eur(c.v);$("fdesc").textContent=c.v?c.d:"Escolha as zonas limpas";
@@ -386,7 +389,7 @@ function drawMonth(){
   const L=$("list");
   if(!rs.length){L.innerHTML=`<div class="empty"><b>Ainda nada em ${esc(MESES[+cur.slice(5)-1])}</b>Cada limpeza registada aparece aqui e soma ao total do mês.</div>`;return}
   L.innerHTML=rs.map(r=>{const d=new Date(r.data+"T12:00");const can=isAdm||(r.autor===me?.user_id&&!p);
-    return `<div class="it"><div class="day"><b>${d.getDate()}</b><span>${DIAS[d.getDay()]}</span></div><div class="tx"><b>${r.tipo==="saida"?"Saída de hóspedes":"Limpeza parcial"}</b><small>${esc(r.descricao)}${r.nota?" — "+esc(r.nota):""}</small><small class="by">Registado por <span style="white-space:nowrap">${esc(r.autor_nome||nomeDe(r.autor)||"—")}</span></small></div><span class="val">${eur(+r.valor||0)}</span>${can?`<button class="del" data-del="${esc(r.id)}" aria-label="Apagar registo do dia ${d.getDate()}"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`:""}</div>`}).join("");
+    return `<div class="it"><div class="day"><b>${d.getDate()}</b><span>${DIAS[d.getDay()]}</span></div><div class="tx"><b>${TIT[r.tipo]||"Limpeza"}</b><small>${esc(r.descricao)}${r.nota?" — "+esc(r.nota):""}</small><small class="by">Registado por <span style="white-space:nowrap">${esc(r.autor_nome||nomeDe(r.autor)||"—")}</span></small></div><span class="val">${eur(+r.valor||0)}</span>${can?`<button class="del" data-del="${esc(r.id)}" aria-label="Apagar registo do dia ${d.getDate()}"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`:""}</div>`}).join("");
 }
 function drawHist(){
   const ms=[...new Set(regs.map(mesDe))].sort().reverse();
@@ -405,6 +408,7 @@ function drawPessoas(){
 function draw(){drawForm();drawMonth();drawHist()}
 
 $("ptab").innerHTML=`<h3>Saída de hóspedes (check-out e check-in)</h3><table>${LAV.slice(1).map((l,i)=>`<tr><td>${i+1} ${i?"suítes":"suíte"}: casa ${BASE} € e lavandaria ${l} €</td><td>${BASE+l} €</td></tr>`).join("")}</table>
+<h3>Lavandaria à parte (lavandaria e fazer camas)</h3><table>${LAV.slice(1).map((l,i)=>`<tr><td>${i+1} ${i?"suítes":"suíte"}</td><td>${l} €</td></tr>`).join("")}</table>
 <h3>Limpezas parciais, sem lavandaria</h3><table>${ZON.map(z=>`<tr><td>${z[1]}</td><td>${z[2]} €</td></tr>`).join("")}<tr><td>1 suíte (quarto e WC, sem troca de roupa)</td><td>25 €</td></tr></table>
 <h3>Combinações</h3><table><tr><td>Cozinha e sala</td><td>50 €</td></tr><tr><td>Cozinha e casa de banho grande</td><td>55 €</td></tr><tr><td>Cozinha, sala e casa de banho grande</td><td>75 €</td></tr><tr><td>2 suítes, sem lavandaria</td><td>50 €</td></tr></table>`;
 
@@ -488,7 +492,7 @@ $("form").addEventListener("submit",async e=>{
   if(data>today()){msg("fmsg","O dia não pode ser no futuro. Escolha hoje ou um dia anterior.");return}
   if(!c.v){msg("fmsg","Escolha pelo menos uma zona limpa.");return}
   msg("fmsg","");$("fsave").disabled=true;$("fsave").textContent="A registar…";
-  const row={data,tipo,suites:tipo==="saida"?suites:psuites,zonas:tipo==="parcial"?ZON.map(z=>z[0]).filter(z=>zon[z]):[],valor:c.v,nota:$("fnota").value.trim().slice(0,200)};
+  const row={data,tipo,suites:tipo==="parcial"?psuites:suites,zonas:tipo==="parcial"?ZON.map(z=>z[0]).filter(z=>zon[z]):[],valor:c.v,nota:$("fnota").value.trim().slice(0,200)};
   const {error}=await sb.from("registos").insert(row);
   $("fsave").textContent="Registar limpeza";
   if(error){msg("fmsg","Não foi possível registar. Verifique a ligação à internet e tente de novo.");drawForm();return}
@@ -499,7 +503,7 @@ $("form").addEventListener("submit",async e=>{
 $("list").addEventListener("click",e=>{
   const b=e.target.closest("[data-del]");if(!b)return;
   const r=regs.find(x=>x.id===b.dataset.del);if(!r)return;delId=r.id;
-  $("sdtx").textContent=`${dLabel(r.data)}: ${r.tipo==="saida"?"saída de hóspedes":"limpeza parcial"}, ${eur(+r.valor)}. Esta ação não se pode desfazer.`;
+  $("sdtx").textContent=`${dLabel(r.data)}: ${(TIT[r.tipo]||"limpeza").toLowerCase()}, ${eur(+r.valor)}. Esta ação não se pode desfazer.`;
   $("sdel").showModal();
 });
 $("sdok").onclick=async()=>{const id=delId;$("sdel").close();if(!id)return;
