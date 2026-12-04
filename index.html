@@ -559,7 +559,7 @@ function pushEstado(sub){
   if(iOS&&!standalone)return {k:"instalar",t:"Instale a app para receber avisos",s:"No Safari, toque em Partilhar e depois em Adicionar ao ecrã principal. Depois abra a app pelo ícone e toque aqui em Ativar."};
   if(iOS&&iosVer()&&iosVer()<16.04)return {k:"velho",t:"Este iPhone não recebe avisos",s:"É preciso o iOS 16.4 ou mais recente. Atualize em Definições, Geral, Atualização de software."};
   if(!pushOK)return {k:"semsuporte",t:"Este navegador não recebe avisos",s:"Abra a app no Safari (iPhone) ou no Chrome (Android)."};
-  if(perm==="denied")return {k:"bloqueado",t:"Os avisos estão bloqueados",s:iOS?"Vá a Definições, Notificações, Limpezas e ative Permitir notificações. Depois volte aqui.":"Permita as notificações deste site nas definições do navegador."};
+  if(perm==="denied")return {k:"bloqueado",t:"Os avisos estão bloqueados",s:iOS?"Vá a Definições, Notificações, Limpezas e ative Permitir notificações. Depois volte aqui.":/SamsungBrowser/i.test(navigator.userAgent)?"No Samsung Internet: menu (três riscas), Definições, Sites e transferências, Notificações, e permita limpezas.casadaazoia.pt. Depois volte aqui.":"Permita as notificações deste site nas definições do navegador."};
   if(sub)return {k:"ligado",t:"Avisos ligados neste telemóvel",s:avisosTxt()};
   return {k:"desligado",t:"Receber avisos neste telemóvel",s:avisosTxt()};
 }
@@ -576,7 +576,11 @@ async function ligarPush(){
   let onde="autorização";
   try{
     const perm=await Notification.requestPermission();
-    if(perm!=="granted"){$("pushOn").disabled=false;drawPush();toast(perm==="denied"?"Os avisos foram recusados":"Toque em Permitir quando o iPhone perguntar");return}
+    if(perm!=="granted"){$("pushOn").disabled=false;await drawPush();
+      const sam=/SamsungBrowser/i.test(navigator.userAgent);
+      const dica=sam?"O navegador Samsung não deixou pedir autorização. Abra o menu do Samsung Internet (as três riscas), Definições, Sites e transferências, Notificações, e ative. Em Definições do telemóvel, Aplicações, Samsung Internet, Notificações, ative também. Depois volte e toque em Ativar."
+        :iOS?"Toque em Permitir quando o iPhone perguntar.":"O navegador não deixou pedir autorização. Permita as notificações nas definições do navegador e tente de novo.";
+      $("pushS").textContent=dica;$("nSub").textContent=dica;toast(perm==="denied"?"Os avisos foram recusados":"Autorização não dada");return}
     onde="ligação";passo("A ligar…");
     const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,r)=>setTimeout(()=>r(new Error("sw")),8000))]);
     const {data,error}=await sb.functions.invoke("notificar",{body:{acao:"chave"}});
